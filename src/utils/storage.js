@@ -8,7 +8,8 @@ export const DEFAULT_SETTINGS = {
 
     // 2. 誤答選択問題の強調表示
     highlightNegativeWords: true,
-    highlightWords: "誤っている\n誤り\n間違っている\n間違い",
+    highlightWords:
+        "誤っている\n誤り\n間違っている\n間違い\n正しくない\nふさわしくない",
 
     // 3. 任意文字列の置換
     enableReplacements: true,

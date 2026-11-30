@@ -4,7 +4,8 @@
         enabled: true,
         enhanceForms: true,
         highlightNegativeWords: true,
-        highlightWords: "誤っている\n誤り\n間違っている\n間違い",
+        highlightWords:
+            "誤っている\n誤り\n間違っている\n間違い\n正しくない\nふさわしくない",
         enableReplacements: true,
         replacements: {},
         renameTabTitle: true,
