@@ -4,7 +4,8 @@
     "description": "中央大学で使用されているmanabaの見た目や利便性を総合的に向上させるChrome拡張機能",
     "type": "module",
     "scripts": {
-        "format": "prettier --write \"**/*.{js,json,css,html,md}\""
+        "format": "prettier --write \"**/*.{js,json,css,html,md}\"",
+        "test": "node --test --test-concurrency=1 \"tests/**/*.test.mjs\""
     },
     "keywords": [
         "chrome-extension",
@@ -12,5 +13,9 @@
         "customizer"
     ],
     "author": "",
-    "license": "MIT"
+    "license": "MIT",
+    "devDependencies": {
+        "playwright-core": "^1.65.1",
+        "selfsigned": "^2.4.1"
+    }
 }

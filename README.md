@@ -8,7 +8,8 @@
 1. [インストール手順](#インストール手順)
 2. [機能一覧](#機能一覧)
 3. [構造](#構造)
-4. [ライセンス](#ライセンス)
+4. [テスト](#テスト)
+5. [ライセンス](#ライセンス)
 
 ## インストール手順
 
@@ -64,7 +65,8 @@ ZIPファイルは、複数のプログラムファイルを1つにまとめた�
 manaba-customizer/
 ├── LICENSE                  - MITライセンス条文
 ├── manifest.json            - 拡張機能マニフェスト (Manifest V3)
-├── package.json             - パッケージ情報
+├── package.json             - パッケージ情報・テスト用の開発依存
+├── package-lock.json
 ├── .gitignore
 ├── .prettierrc
 ├── README.md
@@ -73,6 +75,13 @@ manaba-customizer/
 │   ├── icon16.png
 │   ├── icon48.png
 │   └── icon128.png
+├── tests/                   - 自動テスト (配布用zipには含めない)
+│   ├── helpers/harness.mjs  - 模擬サーバーと拡張機能入りブラウザの起動
+│   ├── redirect_recovery.test.mjs - ログインループの自動復旧
+│   ├── auto_login.test.mjs  - ログインの自動クリック
+│   ├── settings_security.test.mjs - 科目名表示・語句強調・設定インポートの安全性
+│   ├── highlight_words.test.mjs - 強調語句と更新時の移行
+│   └── storage.test.mjs     - 設定ファイルの検証
 └── src/
     ├── background/
     │   ├── background.js    - Service Worker (初期設定初期化)
@@ -94,6 +103,18 @@ manaba-customizer/
         ├── options.css      - 詳細設定用スタイル
         └── options.js       - 詳細設定・インポート/エクスポート処理
 ```
+
+## テスト
+
+大学のサーバーには接続せず、manabaと認証サーバーを装う模擬サーバーに対して、拡張機能を読み込んだブラウザで動作を確認します。
+
+```bash
+npm install
+npm test
+```
+
+* 拡張機能を読み込めるブラウザとして、Microsoft Edge を使います。別のブラウザを使う場合は、環境変数 `BROWSER_PATH` に実行ファイルのパスを指定してください（Google Chrome は拡張機能の読み込み用の起動オプションに対応していないため使えません）。
+* すべてのテストが終わるまで、2〜3分かかります。
 
 ## ライセンス
 
