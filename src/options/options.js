@@ -12,6 +12,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     const optRenameTabTitle = document.getElementById("optRenameTabTitle");
     const optRemoveSaturday = document.getElementById("optRemoveSaturday");
     const optAddSyllabusLink = document.getElementById("optAddSyllabusLink");
+    const optOpenSingleSyllabus = document.getElementById(
+        "optOpenSingleSyllabus"
+    );
     const optAutoRecoverRedirectLoop = document.getElementById(
         "optAutoRecoverRedirectLoop"
     );
@@ -125,6 +128,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         optRenameTabTitle.checked = Boolean(settings.renameTabTitle);
         optRemoveSaturday.checked = Boolean(settings.removeSaturday);
         optAddSyllabusLink.checked = Boolean(settings.addSyllabusLink);
+        optOpenSingleSyllabus.checked = Boolean(settings.openSingleSyllabus);
         optAutoRecoverRedirectLoop.checked = Boolean(
             settings.autoRecoverRedirectLoop
         );
@@ -156,6 +160,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         { el: optRenameTabTitle, key: "renameTabTitle", isCheck: true },
         { el: optRemoveSaturday, key: "removeSaturday", isCheck: true },
         { el: optAddSyllabusLink, key: "addSyllabusLink", isCheck: true },
+        {
+            el: optOpenSingleSyllabus,
+            key: "openSingleSyllabus",
+            isCheck: true
+        },
         {
             el: optAutoRecoverRedirectLoop,
             key: "autoRecoverRedirectLoop",

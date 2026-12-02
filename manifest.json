@@ -36,6 +36,13 @@
             "run_at": "document_idle"
         },
         {
+            "matches": [
+                "https://syllabus.chuo-u.ac.jp/syllabus/conditions-result/*"
+            ],
+            "js": ["src/content/syllabus.js"],
+            "run_at": "document_idle"
+        },
+        {
             "matches": ["https://room.chuo-u.ac.jp/ct/*"],
             "css": ["src/content/content.css"],
             "js": [

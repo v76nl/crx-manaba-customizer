@@ -27,6 +27,8 @@ export const DEFAULT_SETTINGS = {
 
     // 7. シラバス検索リンクの追加
     addSyllabusLink: true,
+    // シラバス検索の結果が1件なら詳細を開く
+    openSingleSyllabus: true,
 
     // 8. ログインのリダイレクトループ自動復旧
     autoRecoverRedirectLoop: true,
