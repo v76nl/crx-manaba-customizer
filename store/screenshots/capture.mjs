@@ -1,5 +1,6 @@
 // Chrome ウェブストアに載せるスクリーンショット (1280×800) を作る
-// 実際のmanabaには接続せず、模擬ページに拡張機能を読み込ませて撮影する。
+// 実際のmanabaとシラバスには接続せず、配色と構成をまねた模擬ページに拡張機能を読み込ませて撮影する。
+// ロゴや実在の教員名は入れない。
 // 使い方: node store/screenshots/capture.mjs
 import fs from "node:fs";
 import path from "node:path";
@@ -21,86 +22,134 @@ const CANVAS = { width: 1280, height: 800 };
 // 画像の右側に置く画面の大きさ (枠線の内側)
 const SHOT = { width: 790, height: 654 };
 
+// 説明文の書体
 const FONT = `"BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif`;
+// 模擬ページの書体 (manabaとシラバスに近いもの)
+const PAGE_FONT = `"Meiryo", "Yu Gothic UI", sans-serif`;
 
-// 模擬ページの共通部分。実在の画面を再現せず、学習管理システムの一般的な体裁にする
-const layout = (title, body) => `<!doctype html>
+const page = (title, css, body) => `<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><title>${title}</title>
-<style>
-  body { margin: 0; font-family: ${FONT}; color: #1f2937; background: #ffffff; font-size: 15px; }
-  .bar { height: 44px; background: #f3f4f6; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; padding: 0 24px; gap: 24px; font-size: 13px; color: #6b7280; }
-  .bar b { color: #111827; font-size: 14px; }
-  main { padding: 24px 32px; }
-  h2 { font-size: 18px; margin: 0 0 16px; }
-  .q { border-top: 1px solid #e5e7eb; padding: 18px 0; }
-  .q p { margin: 0 0 12px; line-height: 1.7; }
-  .q label { display: block; padding: 4px 0; }
-  .form textarea { height: 84px; border: 1px solid #d1d5db; }
-  .pageheader-course-coursename { font-size: 22px; font-weight: 700; }
-  .pageheader-course-coursename a { color: #111827; text-decoration: none; }
-  .coursecode { font-size: 13px; font-weight: 400; color: #6b7280; margin-left: 12px; }
-  .pageheader-course-courseteacher { margin-top: 6px; color: #4b5563; font-size: 14px; }
-  table.tt { border-collapse: collapse; width: 100%; table-layout: fixed; }
-  table.tt th, table.tt td { border: 1px solid #e5e7eb; padding: 8px; height: 64px; vertical-align: top; font-size: 13px; }
-  table.tt th { height: auto; background: #f9fafb; font-weight: 700; }
-  table.tt td:first-child, table.tt th:first-child { width: 44px; text-align: center; color: #6b7280; }
-  table.tt a { color: #1d4ed8; text-decoration: none; }
-  dl { display: grid; grid-template-columns: 140px 1fr; margin: 0; }
-  dt, dd { border-bottom: 1px solid #e5e7eb; padding: 12px 0; margin: 0; }
-  dt { color: #6b7280; }
-</style></head><body>${body}</body></html>`;
+<style>body { margin: 0; font-family: ${PAGE_FONT}; } ${css}</style></head><body>${body}</body></html>`;
 
-const bar = (current) =>
-    `<div class="bar"><b>LMS</b><span>マイページ</span><span>${current}</span></div>`;
+// manaba風の配色
+const MANABA_CSS = `
+  body { background: #ffffff; color: #333333; font-size: 14px; }
+  .titlebar { margin: 16px 16px 12px; padding: 8px 12px; background: #e3f6c8; border: 1px solid #a9d877; font-weight: 700; font-size: 15px; color: #222; }
+  a { color: #1d4fa3; text-decoration: none; }
+`;
 
-const QUIZ = layout(
+const QUIZ = page(
     "小テスト",
-    `${bar("小テスト")}<main><h2>第5回 小テスト</h2>
-<div class="q"><p>問1. 基本的人権に関する次の記述のうち、誤っているものを1つ選びなさい。</p>
-<label><input type="radio" name="a"> 表現の自由は、公共の福祉による制約を受けることがある。</label>
-<label><input type="radio" name="a"> 生存権は、日本国憲法第25条に定められている。</label>
-<label><input type="radio" name="a"> 外国人には、いかなる人権も保障されない。</label></div>
-<div class="q"><p>問2. 三権分立について、ふさわしくない説明を選びなさい。</p>
-<label><input type="radio" name="b"> 国会は、国の唯一の立法機関である。</label>
-<label><input type="radio" name="b"> 内閣は、最高裁判所の長官を任命する。</label></div>
-<div class="q form"><p>問3. 違憲審査制の意義を説明しなさい。</p><textarea></textarea></div>
-</main>`
+    `${MANABA_CSS}
+  .sheet { margin: 0 16px; border: 1px solid #a9d877; }
+  .sheet-title { text-align: center; padding: 10px; border-bottom: 3px solid #a9d877; color: #555; }
+  .meta { background: #f2f2f2; border-bottom: 1px solid #a9d877; padding: 8px 16px; text-align: right; color: #3a7d1c; }
+  .meta b { background: #fff; color: #1d4fa3; padding: 2px 8px; margin: 0 16px 0 6px; }
+  .field { background: #ddf7c1; padding: 20px 28px; }
+  .paper { background: #fff; padding: 16px 16px 4px; }
+  .q { margin-bottom: 18px; line-height: 1.7; }
+  .q .req { color: #e00000; font-weight: 700; }
+  .q ol { margin: 4px 0 0; padding-left: 30px; }
+  .q li { padding: 1px 0; }
+  .q li input { margin: 0 10px 0 2px; }
+  .q textarea { width: 100%; height: 64px; margin-top: 6px; border: 1px solid #bbb; }`,
+    `<div class="titlebar">小テスト</div>
+<div class="sheet"><div class="sheet-title">小課題5</div>
+<div class="meta">設問数<b>3</b>経過時間<b>00:00:12</b></div>
+<div class="field"><div class="paper">
+<div class="q">Q1: 日本国憲法に関する説明として適切でないものを選択せよ。<span class="req">(選択必須)</span>
+<ol><li><input type="radio" name="a">国民主権を基本原理の一つとしている</li>
+<li><input type="radio" name="a">天皇は国政に関する権能を有しない</li>
+<li><input type="radio" name="a">憲法改正には国民投票を必要としない</li></ol></div>
+<div class="q">Q2: 三権分立の説明として正しいものを選択せよ。<span class="req">(選択必須)</span>
+<ol><li><input type="radio" name="b">国会は国の唯一の立法機関である</li>
+<li><input type="radio" name="b">内閣は最高裁判所の長官を任命する</li></ol></div>
+<div class="q">Q3: 基本的人権について、誤っているものを選択せよ。<span class="req">(選択必須)</span>
+<ol><li><input type="radio" name="c">表現の自由は公共の福祉による制約を受けることがある</li>
+<li><input type="radio" name="c">外国人にはいかなる人権も保障されない</li></ol></div>
+</div></div></div>`
 );
 
-const COURSE = layout(
+const COURSE = page(
     "コース",
-    `${bar("コース")}<main>
-<div class="pageheader-course-coursename"><a id="coursename" href="/ct/course_101">憲法</a><span class="coursecode">0101</span></div>
-<div class="pageheader-course-courseteacher"><span class="courseteacher-name"><span>山田 花子</span></span></div>
-</main>`
+    `${MANABA_CSS}
+  .pageheader-course-coursename { margin: 16px; font-size: 20px; font-weight: 700; }
+  .pageheader-course-coursename a { color: #222; }
+  .coursecode { font-size: 13px; font-weight: 400; color: #777; margin-left: 12px; }
+  .pageheader-course-courseteacher { margin: 0 16px; color: #555; }`,
+    `<div class="pageheader-course-coursename"><a id="coursename" href="/ct/course_101">憲法</a><span class="coursecode">0101</span></div>
+<div class="pageheader-course-courseteacher"><span class="courseteacher-name"><span>山田 花子</span></span></div>`
 );
 
-const SYLLABUS_DETAIL = layout(
+const cell = (id, name) =>
+    `<td class="course"><a href="/ct/course_${id}">${name}</a><i class="star">★</i><div class="icons"><i></i><i></i><i></i><i></i><i></i></div></td>`;
+const empty = "<td></td>";
+const TIMETABLE = page(
+    "マイページ",
+    `${MANABA_CSS}
+  .tabs { margin: 0 16px; display: flex; gap: 6px; border-bottom: 1px solid #a9d877; }
+  .tabs span { padding: 6px 18px; border: 1px solid #ccc; border-bottom: 0; color: #555; background: #fafafa; }
+  .tabs span.on { background: #e3f6c8; border-color: #a9d877; color: #3a7d1c; font-weight: 700; }
+  #courselistweekly { margin: 10px 16px; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+  th, td { border: 1px solid #c9d9b4; height: 74px; vertical-align: top; padding: 6px 8px; position: relative; font-size: 13px; }
+  th { height: auto; background: #e3f6c8; color: #3a7d1c; padding: 6px; }
+  tr > :first-child { width: 36px; background: #f5f5f5; color: #555; vertical-align: middle; font-weight: 400; }
+  td.course { background: #f1fbe4; box-shadow: inset 0 0 0 1px #a9d877; }
+  .star { position: absolute; top: 6px; right: 8px; color: #d6d6d6; font-style: normal; }
+  .icons { margin-top: 8px; display: flex; gap: 5px; }
+  .icons i { width: 13px; height: 11px; background: #d4d4d4; display: block; }
+  .icons i:nth-child(2) { background: #e25555; }`,
+    `<div class="titlebar">コース一覧</div>
+<div class="tabs"><span>サムネイル</span><span>リスト</span><span class="on">曜日</span></div>
+<div id="courselistweekly"><table><tbody>
+<tr><th></th><th>月</th><th>火</th><th>水</th><th>木</th><th>金</th><th>土</th></tr>
+<tr><td>1</td>${cell(101, "憲法")}${empty}${cell(102, "ミクロ経済学")}${empty}${cell(103, "英語 IA")}${empty}</tr>
+<tr><td>2</td>${empty}${cell(104, "統計学")}${empty}${cell(105, "民法総則")}${empty}${cell(111, "集中講義")}</tr>
+<tr><td>3</td>${cell(106, "基礎演習")}${empty}${cell(107, "データベース論")}${empty}${empty}${empty}</tr>
+<tr><td>4</td>${empty}${cell(108, "社会学概論")}${empty}${empty}${cell(109, "健康・スポーツ")}${empty}</tr>
+<tr><td>5</td>${empty}${empty}${empty}${cell(110, "演習 II")}${empty}${empty}</tr>
+</tbody></table></div>`
+);
+
+// シラバス風の配色 (ロゴは入れず、見出しの文字だけにする)
+const SYLLABUS_CSS = `
+  body { background: #fff; color: #646464; font-size: 13px; }
+  .header { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 2px solid #666; }
+  .header::before, .header::after { content: ""; width: 6px; height: 34px; background: #be0d00; }
+  .header::after { margin-left: auto; }
+  .header b { font-size: 17px; color: #333; }
+  .main { display: flex; }
+  .left { width: 150px; background: #e6e6e6; padding: 14px 10px; min-height: 560px; }
+  .left div { background: #fff; border: 1px solid #999; padding: 7px 8px; margin-bottom: 8px; font-weight: 700; color: #333; font-size: 12px; }
+  .right { flex: 1; padding: 12px 18px; }
+  .crumb { font-size: 12px; margin: 0 0 12px; }
+  h3 { border-left: 5px double #be0d00; padding: 4px 10px; font-size: 16px; font-weight: 400; margin: 0 0 12px; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 14px; }
+  th { background: #be0d00; color: #fff; font-weight: 400; padding: 6px 8px; border: 1px solid #ccc; text-align: left; }
+  td { border: 1px solid #ccc; padding: 6px 8px; }
+  h4 { border-bottom: 2px solid #be0d00; padding: 0 0 5px 5px; margin: 16px 0 8px; font-size: 14px; font-weight: 400; color: #333; }
+  .item { padding: 0 6px; line-height: 1.8; }`;
+
+const SYLLABUS_DETAIL = page(
     "シラバス",
-    `${bar("シラバス")}<main><h2>憲法</h2><dl>
-<dt>担当教員</dt><dd>山田 花子</dd><dt>学期</dt><dd>前期</dd><dt>単位</dt><dd>2単位</dd>
-<dt>授業の概要</dt><dd>日本国憲法の基本原理と人権規定を、判例を読みながら学ぶ。</dd>
-<dt>到達目標</dt><dd>憲法の基本的な考え方を理解し、具体的な事例に当てはめて説明できる。</dd>
-<dt>成績評価</dt><dd>期末試験 60%、小テスト 40%</dd></dl></main>`
+    SYLLABUS_CSS,
+    `<div class="header"><b>シラバスデータベース</b></div>
+<div class="main"><div class="left"><div>フリーワード検索</div><div>条件指定検索</div></div>
+<div class="right"><p class="crumb">ホーム ＞ 講義詳細：憲法</p><h3>シラバス</h3>
+<table><tr><th>授業科目名</th><th>年度</th><th>学期</th><th>開講曜日・時限</th><th>担当教員</th><th>配当年次</th><th>単位数</th></tr>
+<tr><td>憲法</td><td>2026</td><td>前期</td><td>月1</td><td>山田 花子</td><td>1年次配当</td><td>2</td></tr></table>
+<h4>授業の概要</h4><div class="item">日本国憲法の基本原理と人権規定について、代表的な判例を読みながら学びます。</div>
+<h4>到達目標</h4><div class="item">憲法の基本的な考え方を理解し、具体的な事例に当てはめて説明できる。</div>
+<h4>成績評価の方法・基準</h4><div class="item">期末試験 60%、小テスト 40%</div>
+</div></div>`
 );
 
-const RESULTS = layout(
+const RESULTS = page(
     "検索結果",
+    SYLLABUS_CSS,
     `<p class="kensuu"><strong>1</strong>件中1～1件を表示</p>
 <table><tr><td>憲法</td><td><a href="/syllabus/detail/?id=101">詳細</a></td></tr></table>`
-);
-
-const cell = (id, name) => `<td><a href="/ct/course_${id}">${name}</a></td>`;
-const TIMETABLE = layout(
-    "マイページ",
-    `${bar("時間割")}<main><h2>時間割</h2><div id="courselistweekly"><table class="tt"><tbody>
-<tr><th></th><th>月</th><th>火</th><th>水</th><th>木</th><th>金</th><th>土</th></tr>
-<tr><td>1</td>${cell(101, "憲法")}<td></td>${cell(102, "ミクロ経済学")}<td></td>${cell(103, "英語 IA")}<td></td></tr>
-<tr><td>2</td><td></td>${cell(104, "統計学")}<td></td>${cell(105, "民法総則")}<td></td><td></td></tr>
-<tr><td>3</td>${cell(106, "基礎演習")}<td></td>${cell(107, "情報処理")}<td></td><td></td><td></td></tr>
-<tr><td>4</td><td></td>${cell(108, "社会学概論")}<td></td><td></td>${cell(109, "体育")}<td></td></tr>
-<tr><td>5</td><td></td><td></td><td></td>${cell(110, "ゼミナール")}<td></td><td></td></tr>
-</tbody></table></div></main>`
 );
 
 function handle(req, res, { host, url }) {
@@ -113,14 +162,14 @@ function handle(req, res, { host, url }) {
     if (host === SYLLABUS && url.pathname === "/syllabus/detail/") {
         return sendHtml(res, SYLLABUS_DETAIL);
     }
-    sendHtml(res, layout("", ""));
+    sendHtml(res, page("", "", ""));
 }
 
 const SCENES = [
     {
         file: "01-highlight",
         title: "誤りを選ぶ設問を見落とさない",
-        text: "「誤っている」「ふさわしくない」などの語句を強調します。強調する語句は自分で追加できます。",
+        text: "「適切でない」「誤っている」などの語句を強調します。強調する語句は自分で追加できます。",
         async shoot(page) {
             await page.goto(`https://${ROOM}/ct/quiz`);
             await page.locator(".manaba-customizer-highlight").first().waitFor();
