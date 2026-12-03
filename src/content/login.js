@@ -14,6 +14,47 @@
     let deadline = 0;
     let stableSince = null;
     let lastSnapshot = null;
+    let stopped = false;
+    let hintShown = false;
+    let accountChooserShown = false;
+    let choosingAccount = false;
+
+    // silent: 操作なしで受け取る / optional: ブラウザのアカウント選択画面を出す
+    function requestSavedCredential(mediation) {
+        return navigator.credentials.get({ password: true, mediation });
+    }
+
+    function setInputValue(input, value) {
+        input.value = value;
+        // ページ側の入力チェック (ボタンの有効化など) を動かす
+        for (const type of ["input", "change", "keyup"]) {
+            input.dispatchEvent(new Event(type, { bubbles: true }));
+        }
+    }
+
+    // ブラウザの保存済みパスワードを資格情報APIで受け取り、入力する
+    async function fillFromSavedCredential(mediation) {
+        if (!navigator.credentials?.get) return;
+
+        let credential = null;
+        try {
+            credential = await requestSavedCredential(mediation);
+        } catch {
+            return;
+        }
+        if (stopped || credential?.type !== "password" || !credential.password) {
+            return;
+        }
+
+        const username = byId("username_input");
+        const password = byId("password_input");
+        if (!username || !password || password.value) return;
+        // 別のユーザー名が入力済みなら、そのアカウントのパスワードを入れない
+        if (username.value && username.value !== credential.id) return;
+
+        setInputValue(username, credential.id);
+        setInputValue(password, credential.password);
+    }
 
     function showClickHint() {
         if (byId(CLICK_HINT_ID)) return;
@@ -41,6 +82,16 @@
         byId(CLICK_HINT_ID)?.remove();
     }
 
+    // 案内のクリックで1度だけアカウント選択画面を出す。選んだアカウントは、次回から操作なしで受け取れる
+    function handlePointerDown(event) {
+        if (!event.isTrusted || !hintShown || accountChooserShown) return;
+        accountChooserShown = true;
+        choosingAccount = true;
+        fillFromSavedCredential("optional").finally(() => {
+            choosingAccount = false;
+        });
+    }
+
     // ブラウザの保存済みパスワードは、ページを操作するまで値を読み取れない
     function isAwaitingClick() {
         const password = byId("password_input");
@@ -52,9 +103,11 @@
     }
 
     function stop() {
+        stopped = true;
         clearInterval(timerId);
         hideClickHint();
         document.removeEventListener("keydown", handleKeydown, true);
+        document.removeEventListener("pointerdown", handlePointerDown, true);
         document.removeEventListener("paste", stop, true);
         document.removeEventListener("submit", stop, true);
     }
@@ -97,14 +150,20 @@
     }
 
     function tick() {
-        const awaitingClick = isAwaitingClick();
+        const awaitingClick = isAwaitingClick() && !choosingAccount;
+        hintShown = awaitingClick;
         if (awaitingClick) {
             showClickHint();
         } else {
             hideClickHint();
         }
-        if (awaitingClick || document.hidden) {
+        if (awaitingClick || choosingAccount || document.hidden) {
             deadline = Date.now() + WAIT_TIMEOUT_MS;
+        }
+        // アカウント選択画面を開いている間は送信しない
+        if (choosingAccount) {
+            lastSnapshot = null;
+            return;
         }
 
         if (Date.now() > deadline || hasLoginError()) {
@@ -129,11 +188,13 @@
         if (hasLoginError() || clickedRecently()) return;
 
         document.addEventListener("keydown", handleKeydown, true);
+        document.addEventListener("pointerdown", handlePointerDown, true);
         document.addEventListener("paste", stop, true);
         document.addEventListener("submit", stop, true);
 
         deadline = Date.now() + WAIT_TIMEOUT_MS;
         timerId = setInterval(tick, POLL_INTERVAL_MS);
+        fillFromSavedCredential("silent");
     }
 
     const defaults = { enabled: true, autoLogin: true };
