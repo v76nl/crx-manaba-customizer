@@ -5,7 +5,8 @@
     "type": "module",
     "scripts": {
         "format": "prettier --write \"**/*.{js,json,css,html,md}\"",
-        "test": "node --test --test-concurrency=1 \"tests/**/*.test.mjs\""
+        "test": "node --test --test-concurrency=1 \"tests/**/*.test.mjs\"",
+        "test:quick": "node --test tests/storage.test.mjs tests/manifest.test.mjs"
     },
     "keywords": [
         "chrome-extension",
