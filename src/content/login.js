@@ -14,6 +14,43 @@
     let deadline = 0;
     let stableSince = null;
     let lastSnapshot = null;
+    let stopped = false;
+
+    function requestSavedCredential() {
+        return navigator.credentials.get({ password: true, mediation: "silent" });
+    }
+
+    function setInputValue(input, value) {
+        input.value = value;
+        // ページ側の入力チェック (ボタンの有効化など) を動かす
+        for (const type of ["input", "change", "keyup"]) {
+            input.dispatchEvent(new Event(type, { bubbles: true }));
+        }
+    }
+
+    // ブラウザの保存済みパスワードを資格情報APIで受け取り、操作なしで入力する
+    async function fillFromSavedCredential() {
+        if (!navigator.credentials?.get) return;
+
+        let credential = null;
+        try {
+            credential = await requestSavedCredential();
+        } catch {
+            return;
+        }
+        if (stopped || credential?.type !== "password" || !credential.password) {
+            return;
+        }
+
+        const username = byId("username_input");
+        const password = byId("password_input");
+        if (!username || !password || password.value) return;
+        // 別のユーザー名が入力済みなら、そのアカウントのパスワードを入れない
+        if (username.value && username.value !== credential.id) return;
+
+        setInputValue(username, credential.id);
+        setInputValue(password, credential.password);
+    }
 
     function showClickHint() {
         if (byId(CLICK_HINT_ID)) return;
@@ -52,6 +89,7 @@
     }
 
     function stop() {
+        stopped = true;
         clearInterval(timerId);
         hideClickHint();
         document.removeEventListener("keydown", handleKeydown, true);
@@ -134,6 +172,7 @@
 
         deadline = Date.now() + WAIT_TIMEOUT_MS;
         timerId = setInterval(tick, POLL_INTERVAL_MS);
+        fillFromSavedCredential();
     }
 
     const defaults = { enabled: true, autoLogin: true };
