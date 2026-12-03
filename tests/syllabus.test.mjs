@@ -80,6 +80,36 @@ test("拡張機能のリンクから開き、結果が1件なら詳細を開く"
     await closePage(page);
 });
 
+test("自動で詳細を開いたら通知を出し、通知から検索結果に戻れる", async () => {
+    const page = await open(resultsUrl("one"));
+    await until(() => page.url().includes("/syllabus/detail/?id=100"), 5000);
+    const toast = page.locator("#manaba-customizer-toast-container .manaba-customizer-toast");
+    await toast.waitFor({ timeout: 5000 });
+    assert.ok((await toast.textContent()).includes("1件だけだったので詳細を開きました"));
+    assert.equal(await toast.locator("svg").count(), 2, "先頭と操作のアイコン");
+
+    await toast.locator("a", { hasText: "検索結果" }).click();
+    assert.ok(await until(() => page.url().includes(RESULTS_PATH), 5000), page.url());
+    await wait(1500);
+    assert.ok(page.url().includes(RESULTS_PATH), "検索結果から再び自動で移動しない");
+    assert.ok(!page.url().includes(MARKER));
+    await closePage(page);
+});
+
+test("詳細ページを直接開いたときや再読み込みしたときは、通知を出さない", async () => {
+    const page = await open(resultsUrl("one"));
+    await until(() => page.url().includes("/syllabus/detail/?id=100"), 5000);
+    await page.locator("#manaba-customizer-toast-container").waitFor({ timeout: 5000 });
+    await page.reload();
+    await wait(1500);
+    assert.equal(await page.locator("#manaba-customizer-toast-container").count(), 0);
+
+    await page.goto(`https://${SYLLABUS}/syllabus/detail/?id=555`);
+    await wait(1500);
+    assert.equal(await page.locator("#manaba-customizer-toast-container").count(), 0);
+    await closePage(page);
+});
+
 test("結果が複数件なら検索結果のまま表示する", async () => {
     const page = await open(resultsUrl("two"));
     await wait(1500);
