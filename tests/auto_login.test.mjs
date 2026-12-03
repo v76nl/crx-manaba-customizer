@@ -37,9 +37,23 @@ const SCENARIO_SCRIPTS = {
     credNone: "",
     credOtherUser: `username_input.value='someone-else';document.documentElement.dataset.testCredential='{"id":"student","password":"saved-pass"}';`,
     credSameUser: `username_input.value='student';document.documentElement.dataset.testCredential='{"id":"student","password":"saved-pass"}';`,
-    credOff: `document.documentElement.dataset.testCredential='{"id":"student","password":"saved-pass"}';`
+    credOff: `document.documentElement.dataset.testCredential='{"id":"student","password":"saved-pass"}';`,
+    // アカウント選択画面で選ぶアカウントを、テスト用にページの属性で渡す
+    credChooser: `addEventListener('pointerdown',()=>{${FILL}},{once:true,capture:true});document.documentElement.dataset.testCredentialOptional='{"id":"student","password":"chooser-password"}';`,
+    credChooserCancel: `addEventListener('pointerdown',()=>{${FILL}},{once:true,capture:true});`,
+    credChooserNoReveal: `document.documentElement.dataset.testCredentialOptional='{"id":"student","password":"chooser-password"}';`
 };
-const AUTOFILLED = new Set(["gated", "modifier", "letter", "credFill", "credNone", "credOff"]);
+const AUTOFILLED = new Set([
+    "gated",
+    "modifier",
+    "letter",
+    "credFill",
+    "credNone",
+    "credOff",
+    "credChooser",
+    "credChooserCancel",
+    "credChooserNoReveal"
+]);
 
 function loginPage(scenario, error = "") {
     const otp = scenario === "otp";
@@ -298,8 +312,9 @@ describe("資格情報APIによる保存済みパスワードの入力", () => {
             const source = fs.readFileSync(file, "utf8");
             const patched = source
                 .replace(
-                    'return navigator.credentials.get({ password: true, mediation: "silent" });',
-                    'const raw = document.documentElement.dataset.testCredential; return Promise.resolve(raw ? { type: "password", ...JSON.parse(raw) } : null);'
+                    "return navigator.credentials.get({ password: true, mediation });",
+                    // 選択画面は利用者が選ぶまで時間がかかるため、1.5秒後に結果を返す
+                    'const raw = document.documentElement.dataset[mediation === "silent" ? "testCredential" : "testCredentialOptional"]; return new Promise((resolve) => setTimeout(() => resolve(raw ? { type: "password", ...JSON.parse(raw) } : null), mediation === "silent" ? 0 : 1500));'
                 )
                 .replace(
                     'password.matches(":-webkit-autofill")',
@@ -356,5 +371,38 @@ describe("資格情報APIによる保存済みパスワードの入力", () => {
         assert.equal(await page.inputValue("#password_input"), "");
         await closePage(page);
         await browser.worker.evaluate(() => chrome.storage.sync.set({ autoLogin: true }));
+    });
+
+    test("案内をクリックするとアカウント選択画面を出し、選び終わるまで送信しない", async () => {
+        const page = await openLogin("credChooser");
+        await wait(1000);
+        assert.equal(await hintCount(page), 1);
+        await page.mouse.click(5, 300);
+        await wait(1000);
+        assert.equal(postsFor("credChooser").length, 0, "選択画面を開いている間に送信した");
+        assert.ok(await until(() => postsFor("credChooser").length > 0, 5000));
+        await wait(1000);
+        assert.equal(postsFor("credChooser").length, 1);
+        await closePage(page);
+    });
+
+    test("アカウント選択を取り消しても、クリックで確定した値でログインする", async () => {
+        const page = await openLogin("credChooserCancel");
+        await wait(1000);
+        await page.mouse.click(5, 300);
+        assert.ok(await until(() => postsFor("credChooserCancel").length > 0, 6000));
+        assert.equal(postsFor("credChooserCancel")[0].passwordLength, "dummy-pass".length);
+        await closePage(page);
+    });
+
+    test("クリックで値が確定しなくても、選んだアカウントの値でログインする", async () => {
+        const page = await openLogin("credChooserNoReveal");
+        await wait(1000);
+        await page.mouse.click(5, 300);
+        assert.ok(await until(() => postsFor("credChooserNoReveal").length > 0, 6000));
+        assert.deepEqual(postsFor("credChooserNoReveal"), [
+            { scenario: "credChooserNoReveal", username: "student", passwordLength: "chooser-password".length }
+        ]);
+        await closePage(page);
     });
 });
