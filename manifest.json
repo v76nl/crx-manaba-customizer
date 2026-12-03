@@ -37,9 +37,10 @@
         },
         {
             "matches": [
-                "https://syllabus.chuo-u.ac.jp/syllabus/conditions-result/*"
+                "https://syllabus.chuo-u.ac.jp/syllabus/conditions-result/*",
+                "https://syllabus.chuo-u.ac.jp/syllabus/detail/*"
             ],
-            "js": ["src/content/syllabus.js"],
+            "js": ["src/content/toast.js", "src/content/syllabus.js"],
             "run_at": "document_idle"
         },
         {
