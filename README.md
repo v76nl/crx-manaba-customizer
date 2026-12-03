@@ -88,7 +88,7 @@ ZIPファイルは、複数のプログラムファイルを1つにまとめた�
 | `https://gakunin-idp.c.chuo-u.ac.jp/*` | ログイン関連 | 認証画面でのログインと、ログアウト処理の呼び出し |
 | `https://c.chuo-u.ac.jp/*` | ログインループの自動復旧 | 認証サーバー全体で共有されるSSOのCookieを削除する |
 
-シラバスの機能は `https://syllabus.chuo-u.ac.jp` の検索結果と詳細ページだけで動きます。どの機能も、大学のサーバー以外にデータを送信しません。
+シラバスの機能は `https://syllabus.chuo-u.ac.jp` の検索結果と詳細ページだけで動きます。どの機能も、大学のサーバー以外にデータを送信しません。詳しくは[プライバシーポリシー](PRIVACY.md)をご覧ください。
 
 ## 構造
 
@@ -101,6 +101,7 @@ manaba-customizer/
 ├── .gitignore
 ├── .prettierrc
 ├── README.md
+├── PRIVACY.md               - プライバシーポリシー
 ├── store/                   - Chrome ウェブストアの掲載文と申請時の入力内容 (配布用zipには含めない)
 ├── icons/
 │   ├── icon.svg             - ブランドベクターアイコン (黄緑)
