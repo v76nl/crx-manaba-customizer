@@ -24,10 +24,11 @@
         "service_worker": "src/background/background.js",
         "type": "module"
     },
-    "permissions": ["storage", "activeTab", "cookies", "webNavigation"],
+    "permissions": ["storage", "cookies", "webNavigation"],
     "host_permissions": [
         "https://room.chuo-u.ac.jp/*",
-        "https://*.c.chuo-u.ac.jp/*"
+        "https://gakunin-idp.c.chuo-u.ac.jp/*",
+        "https://c.chuo-u.ac.jp/*"
     ],
     "content_scripts": [
         {
