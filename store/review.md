@@ -51,4 +51,4 @@
 
 ### プライバシー ポリシーのURL
 
-(プライバシー ポリシーを公開したあとに記入する)
+https://github.com/v76nl/crx-manaba-customizer/blob/main/PRIVACY.md

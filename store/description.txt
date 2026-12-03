@@ -41,6 +41,8 @@ https://github.com/v76nl/crx-manaba-customizer#自動ログインの初回設定
 ・設定は、ブラウザに保存します。ブラウザの同期をオンにしている場合は、ご自身のGoogleアカウントを通じて、ほかのパソコンのブラウザにも同期されます。
 ・パスワードは、ブラウザから受け取ってログイン画面に入れるだけで、保存も送信もしません。
 ・拡張機能がデータを送る先は、中央大学のサーバーだけです。開発者には何も送られません。
+・詳しくはプライバシーポリシーをご覧ください。
+https://github.com/v76nl/crx-manaba-customizer/blob/main/PRIVACY.md
 
 ■ ソースコード
 https://github.com/v76nl/crx-manaba-customizer
