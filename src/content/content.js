@@ -5,7 +5,7 @@
         enhanceForms: true,
         highlightNegativeWords: true,
         highlightWords:
-            "誤っている\n誤り\n間違っている\n間違い\n正しくない\nふさわしくない",
+            "誤っている\n誤り\n間違っている\n間違い\n正しくない\nふさわしくない\n適切でない\n適切ではない",
         enableReplacements: true,
         replacements: {},
         renameTabTitle: true,

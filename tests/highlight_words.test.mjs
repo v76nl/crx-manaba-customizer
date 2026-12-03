@@ -13,8 +13,9 @@ import {
     wait
 } from "./helpers/harness.mjs";
 
-const PREVIOUS_DEFAULT = "誤っている\n誤り\n間違っている\n間違い";
-const CURRENT_DEFAULT = `${PREVIOUS_DEFAULT}\n正しくない\nふさわしくない`;
+const V110_DEFAULT = "誤っている\n誤り\n間違っている\n間違い";
+const V111_DEFAULT = `${V110_DEFAULT}\n正しくない\nふさわしくない`;
+const CURRENT_DEFAULT = `${V111_DEFAULT}\n適切でない\n適切ではない`;
 
 let server;
 
@@ -26,7 +27,9 @@ before(async () => {
 <p id="a">次のうち正しくないものを選べ</p>
 <p id="b">最もふさわしくない語を選べ</p>
 <p id="c">次のうち誤りを選べ</p>
-<p id="d">正しいものを選べ</p>`
+<p id="d">正しいものを選べ</p>
+<p id="e">説明として適切でないものを選択せよ</p>
+<p id="f">利点として適切ではないものを選択せよ</p>`
         )
     );
 });
@@ -42,7 +45,7 @@ test("初期の語句で、否定形の設問を強調する", async () => {
     await wait(1500);
     const marks = await page.evaluate(() =>
         Object.fromEntries(
-            ["a", "b", "c", "d"].map((id) => [
+            ["a", "b", "c", "d", "e", "f"].map((id) => [
                 id,
                 [...document.querySelectorAll(`#${id} .manaba-customizer-highlight`)].map(
                     (m) => m.textContent
@@ -54,7 +57,9 @@ test("初期の語句で、否定形の設問を強調する", async () => {
         a: ["正しくない"],
         b: ["ふさわしくない"],
         c: ["誤り"],
-        d: []
+        d: [],
+        e: ["適切でない"],
+        f: ["適切ではない"]
     });
     await closePage(page);
     await browser.close();
@@ -89,22 +94,34 @@ test("更新時、初期値のままの語句には新しい語句を追加し�
     const firstId = await withBrowser(async (browser) => {
         await browser.worker.evaluate(
             (words) => chrome.storage.sync.set({ highlightWords: words }),
-            PREVIOUS_DEFAULT
+            V110_DEFAULT
         );
         return browser.extensionId;
     });
 
+    // 1.1.0 と 1.1.1 の初期値のどちらからでも、今の初期値になる
     setVersion("1.1.1");
-    const [secondId, migrated] = await withBrowser(async (browser) => {
+    const [secondId, fromV110] = await withBrowser(async (browser) => {
         const words = await readWords(browser);
-        await browser.worker.evaluate(() =>
-            chrome.storage.sync.set({ highlightWords: "自分の語句" })
+        await browser.worker.evaluate(
+            (words) => chrome.storage.sync.set({ highlightWords: words }),
+            V111_DEFAULT
         );
         return [browser.extensionId, words];
     });
     assert.equal(secondId, firstId, "同じ拡張機能として更新されている");
-    assert.equal(migrated, CURRENT_DEFAULT);
+    assert.equal(fromV110, CURRENT_DEFAULT);
 
-    setVersion("1.1.2");
+    setVersion("1.2.0");
+    const fromV111 = await withBrowser(async (browser) => {
+        const words = await readWords(browser);
+        await browser.worker.evaluate(() =>
+            chrome.storage.sync.set({ highlightWords: "自分の語句" })
+        );
+        return words;
+    });
+    assert.equal(fromV111, CURRENT_DEFAULT);
+
+    setVersion("1.2.1");
     assert.equal(await withBrowser(readWords), "自分の語句");
 });
