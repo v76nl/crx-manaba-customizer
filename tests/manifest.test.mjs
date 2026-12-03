@@ -26,3 +26,9 @@ test("サイトへのアクセスは、manabaと認証に使うホストだけ�
         assert.ok(!pattern.includes("*."), `サブドメインをまとめて許可しない: ${pattern}`);
     }
 });
+
+test("名前と説明は、ストアの文字数の上限に収まり、非公式であることを示す", () => {
+    assert.ok(manifest.name.length <= 75, manifest.name);
+    assert.ok(manifest.description.length <= 132, manifest.description);
+    assert.ok(manifest.description.includes("非公式"));
+});
