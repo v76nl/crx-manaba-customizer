@@ -291,6 +291,33 @@
                         </label>
                     </div>
 
+                    <!-- シラバス検索結果が1件なら詳細を開く -->
+                    <div class="setting-item" data-tooltip="シラバス検索リンクから開いた検索結果が1件だけなら、その科目の詳細を自動で開きます（「戻る」でmanabaに戻れます）">
+                        <div class="setting-info">
+                            <div class="setting-icon">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
+                                    <path d="m10 8 4 4-4 4" />
+                                </svg>
+                            </div>
+                            <span class="setting-name">シラバスの詳細を自動で開く</span>
+                        </div>
+                        <label class="square-switch square-switch-sm">
+                            <input
+                                type="checkbox"
+                                id="openSingleSyllabus"
+                            />
+                            <span class="square-slider"></span>
+                        </label>
+                    </div>
+
                     <!-- ログインのリダイレクトループ自動復旧 -->
                     <div class="setting-item" data-tooltip="ログイン時のリダイレクトループを検知すると、SSOのセッションを削除して元のページを開き直します（再ログインが必要です）">
                         <div class="setting-info">

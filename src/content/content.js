@@ -296,7 +296,8 @@
                 gakki: "",
                 free_word: ""
             });
-            return `https://syllabus.chuo-u.ac.jp/syllabus/conditions-result/?${params.toString()}`;
+            // 末尾の目印で、シラバス側の自動移動を拡張機能のリンクに限定する
+            return `https://syllabus.chuo-u.ac.jp/syllabus/conditions-result/?${params.toString()}#manaba-customizer`;
         }
 
         const targetUrl = createSyllabusUrl(courseName, teacherName);
@@ -319,8 +320,7 @@
         link.className = "manaba-syllabus-link";
         link.textContent = "シラバス検索";
         link.href = targetUrl;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
+        link.rel = "noreferrer";
         link.title = "シラバス検索を開く";
 
         link.addEventListener("click", () => {

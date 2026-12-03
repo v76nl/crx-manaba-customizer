@@ -20,6 +20,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         "enableSubjectTitles"
     );
     const addSyllabusLinkInput = document.getElementById("addSyllabusLink");
+    const openSingleSyllabusInput =
+        document.getElementById("openSingleSyllabus");
     const autoRecoverRedirectLoopInput = document.getElementById(
         "autoRecoverRedirectLoop"
     );
@@ -48,6 +50,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             settings.enableSubjectTitles
         );
         addSyllabusLinkInput.checked = Boolean(settings.addSyllabusLink);
+        openSingleSyllabusInput.checked = Boolean(settings.openSingleSyllabus);
         autoRecoverRedirectLoopInput.checked = Boolean(
             settings.autoRecoverRedirectLoop
         );
@@ -74,6 +77,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         { input: removeSaturdayInput, key: "removeSaturday" },
         { input: enableSubjectTitlesInput, key: "enableSubjectTitles" },
         { input: addSyllabusLinkInput, key: "addSyllabusLink" },
+        { input: openSingleSyllabusInput, key: "openSingleSyllabus" },
         {
             input: autoRecoverRedirectLoopInput,
             key: "autoRecoverRedirectLoop"

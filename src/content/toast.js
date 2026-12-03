@@ -1,6 +1,50 @@
 // ページ上トースト通知ユーティリティ
 (() => {
-    function showToast(message, type = "info", duration = 3000) {
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    // 線画アイコン (Tabler Icons と同じ 24px グリッド)
+    function createIcon(paths, size) {
+        const svg = document.createElementNS(SVG_NS, "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("width", String(size));
+        svg.setAttribute("height", String(size));
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "2");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.setAttribute("aria-hidden", "true");
+        svg.style.flexShrink = "0";
+        for (const d of paths) {
+            const path = document.createElementNS(SVG_NS, "path");
+            path.setAttribute("d", d);
+            svg.append(path);
+        }
+        return svg;
+    }
+
+    function createAction({ label, href, iconPaths }) {
+        const link = document.createElement("a");
+        link.href = href;
+        link.style.cssText = `
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 2px;
+            padding-left: 10px;
+            border-left: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        `;
+        if (iconPaths) link.append(createIcon(iconPaths, 14));
+        link.append(label);
+        return link;
+    }
+
+    // options.iconPaths: 先頭のアイコン / options.action: { label, href, iconPaths } の操作リンク
+    function showToast(message, type = "info", duration = 3000, options = {}) {
         let toastContainer = document.getElementById(
             "manaba-customizer-toast-container"
         );
@@ -45,8 +89,13 @@
             pointer-events: auto;
             max-width: 380px;
             line-height: 1.5;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         `;
-        toast.textContent = message;
+        if (options.iconPaths) toast.append(createIcon(options.iconPaths, 16));
+        toast.append(message);
+        if (options.action) toast.append(createAction(options.action));
 
         toastContainer.appendChild(toast);
 

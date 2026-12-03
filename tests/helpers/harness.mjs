@@ -13,6 +13,7 @@ export const ROOT = path.resolve(
 export const ROOM = "room.chuo-u.ac.jp";
 export const IDP = "gakunin-idp.c.chuo-u.ac.jp";
 export const EVIL = "evil.example";
+export const SYLLABUS = "syllabus.chuo-u.ac.jp";
 
 // ブランド版のChromeは --load-extension を無視するため、Edgeを優先する
 const BROWSER_CANDIDATES = {
@@ -135,7 +136,9 @@ export async function launchBrowser({
     profileDir = tempDir("profile")
 } = {}) {
     const hostRules = port
-        ? [ROOM, IDP, EVIL].map((host) => `MAP ${host} 127.0.0.1:${port}`)
+        ? [ROOM, IDP, EVIL, SYLLABUS].map(
+              (host) => `MAP ${host} 127.0.0.1:${port}`
+          )
         : [];
     const context = await chromium.launchPersistentContext(profileDir, {
         executablePath: findBrowser(),
