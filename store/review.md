@@ -9,6 +9,7 @@
 | 名前・概要 | `manifest.json` の `name` と `description` がそのまま使われる |
 | カテゴリ | 教育 |
 | 言語 | 日本語 |
+| スクリーンショット | `screenshots/` の4枚 (1280×800)。`node store/screenshots/capture.mjs` で、模擬ページを使って撮り直せる |
 
 ## プライバシーへの取り組み
 
