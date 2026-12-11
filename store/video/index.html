@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>manaba Customizer 紹介動画</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@48,400,0,0&display=block" rel="stylesheet">
+<style>
+/* 白・黒と、拡張機能のアイコンの緑の3色で作る。画面の中のmanabaとシラバスは、配色だけをまねた模擬ページ */
+:root {
+  --green: #5ea832;
+  --green-dark: #3f7a1f;
+  --ink: #0f172a;
+  --ink-2: #475569;
+  --ink-3: #94a3b8;
+  --line: #e2e8f0;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: #111; overflow: hidden; }
+body { display: grid; place-items: center; }
+
+#stage {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: 'Noto Sans JP', 'BIZ UDPGothic', sans-serif;
+  font-feature-settings: 'palt';
+  word-break: auto-phrase;
+  overflow: hidden;
+  transform-origin: center;
+}
+
+.ms {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  white-space: nowrap;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 場面: --s で現れ、--e で消える */
+.scene {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  animation: show 1ms linear var(--s) forwards, fade .5s ease var(--s) backwards, hide 1ms linear var(--e) forwards;
+}
+@keyframes show { to { visibility: visible; } }
+@keyframes hide { to { visibility: hidden; } }
+
+/* 要素: --k のキーフレームを --t 秒から再生 */
+.a { animation: var(--k) var(--dur, .8s) var(--ease) var(--t) both; }
+.abs { position: absolute; }
+
+@keyframes up { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes pop { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.05); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---- 左の説明 ---- */
+.copy { position: absolute; left: 120px; top: 0; bottom: 150px; width: 560px; display: flex; flex-direction: column; justify-content: center; }
+.copy .no { font-size: 26px; font-weight: 700; color: var(--green); letter-spacing: .08em; margin-bottom: 20px; }
+.copy .rule { width: 56px; height: 5px; background: var(--green); margin-bottom: 32px; transform-origin: left; }
+.copy h2 { font-size: 60px; line-height: 1.32; font-weight: 900; margin-bottom: 28px; }
+.copy p { font-size: 28px; line-height: 1.8; color: var(--ink-2); }
+
+/* ---- 右のブラウザ ---- */
+.browser { position: absolute; left: 740px; top: 96px; width: 1080px; height: 780px; border: 1px solid #cbd5e1; background: #fff; box-shadow: 0 24px 64px rgba(15, 23, 42, .14); overflow: hidden; }
+.browser .bar { height: 60px; background: #f1f5f9; border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 20px; gap: 16px; }
+.browser .dots { display: flex; gap: 8px; }
+.browser .dots i { width: 12px; height: 12px; border-radius: 50%; background: #cbd5e1; display: block; }
+.browser .url { position: relative; flex: 1; height: 38px; background: #fff; border: 1px solid var(--line); border-radius: 19px; font-size: 19px; color: var(--ink-2); }
+.browser .url span { position: absolute; left: 0; top: 0; height: 100%; display: flex; align-items: center; gap: 8px; padding: 0 16px; }
+.browser .url .ms { font-size: 20px; }
+.browser .ext { width: 34px; height: 34px; display: grid; place-items: center; }
+.browser .ext img { width: 26px; height: 26px; }
+.browser .view { position: absolute; left: 0; right: 0; top: 60px; bottom: 0; overflow: hidden; }
+/* 模擬ページは 1.3 倍で表示する (中身は 830×553 の大きさで組む) */
+.page { position: absolute; left: 0; top: 0; width: 830px; height: 553px; zoom: 1.3; overflow: hidden; background: #fff; font-family: 'Meiryo', 'Noto Sans JP', sans-serif; }
+
+/* manaba風 */
+.m { color: #333; font-size: 14px; }
+.m a { color: #1d4fa3; text-decoration: none; }
+.m .titlebar { margin: 14px 16px 10px; padding: 7px 12px; background: #e3f6c8; border: 1px solid #a9d877; font-weight: 700; font-size: 15px; color: #222; }
+.m .sheet { margin: 0 16px; border: 1px solid #a9d877; }
+.m .sheet-title { text-align: center; padding: 8px; border-bottom: 3px solid #a9d877; color: #555; }
+.m .meta { background: #f2f2f2; border-bottom: 1px solid #a9d877; padding: 6px 16px; text-align: right; color: #3a7d1c; }
+.m .meta b { background: #fff; color: #1d4fa3; padding: 2px 8px; margin: 0 16px 0 6px; }
+.m .field { background: #ddf7c1; padding: 16px 24px; }
+.m .paper { background: #fff; padding: 14px 16px 2px; }
+.m .q { margin-bottom: 14px; line-height: 1.7; }
+.m .q .req { color: #e00000; font-weight: 700; }
+.m .q ol { margin: 2px 0 0; padding-left: 30px; }
+.m .q li input { margin: 0 10px 0 2px; }
+/* 拡張機能の強調 (content.css と同じ見た目) */
+.hl { padding: 1px 4px; border-bottom: 2px solid transparent; animation: mark .5s ease var(--t) both; }
+@keyframes mark { from { background: transparent; } to { background: #fef08a; color: #000; font-weight: 700; border-bottom-color: #eab308; } }
+
+/* 回答欄 */
+.report { padding: 18px 24px; }
+.report p { margin-bottom: 10px; line-height: 1.7; }
+.report textarea { display: block; width: 46%; height: 56px; border: 1px solid #bbb; font-size: 13px; padding: 6px 8px; font-family: inherit; resize: none; color: #333; line-height: 1.6;
+  animation: widen 1s var(--ease) var(--t) both; }
+@keyframes widen { to { width: 100%; height: 230px; font-size: 17px; padding: 10px 14px; background: #fdfdfd; } }
+
+/* 時間割 */
+.tt { margin: 10px 16px; display: grid; grid-template-columns: 36px repeat(6, 1fr); border-left: 1px solid #c9d9b4; border-top: 1px solid #c9d9b4;
+  animation: nosat 1s var(--ease) var(--t) both; }
+@keyframes nosat { to { grid-template-columns: 36px repeat(5, 1fr) 0fr; } }
+.tt > div { border-right: 1px solid #c9d9b4; border-bottom: 1px solid #c9d9b4; height: 74px; padding: 6px 8px; font-size: 13px; position: relative; overflow: hidden; white-space: nowrap; }
+.tt > .h { height: auto; background: #e3f6c8; color: #3a7d1c; font-weight: 700; text-align: center; padding: 5px 0; }
+.tt > .n { background: #f5f5f5; color: #555; display: grid; place-items: center; padding: 0; }
+.tt > .c { background: #f1fbe4; box-shadow: inset 0 0 0 1px #a9d877; }
+.tt > .c i.icons { display: flex; gap: 5px; margin-top: 8px; }
+.tt > .c i.icons b { width: 13px; height: 11px; background: #d4d4d4; display: block; }
+.tt > .sat { animation: out .5s ease var(--t) both; }
+.tabs { margin: 0 16px; display: flex; gap: 6px; border-bottom: 1px solid #a9d877; }
+.tabs span { padding: 5px 16px; border: 1px solid #ccc; border-bottom: 0; color: #555; background: #fafafa; font-size: 13px; }
+.tabs span.on { background: #e3f6c8; border-color: #a9d877; color: #3a7d1c; font-weight: 700; }
+.swap { position: relative; display: inline-block; }
+.swap > span { display: inline-block; }
+.swap > .new { position: absolute; left: 0; top: 0; white-space: nowrap; }
+
+/* ダイアログ (科目名の入力) */
+.dialog { position: absolute; left: 50%; top: 70px; width: 420px; margin-left: -210px; background: #fff; border-radius: 8px; box-shadow: 0 12px 40px rgba(0,0,0,.28); padding: 18px 20px; font-size: 13px; color: #222; font-family: 'Noto Sans JP', sans-serif; }
+.dialog .host { font-weight: 700; margin-bottom: 8px; }
+.dialog .msg { line-height: 1.6; margin-bottom: 10px; color: #444; }
+.dialog .in { border: 2px solid #1a73e8; border-radius: 4px; height: 32px; position: relative; padding: 0 8px; display: flex; align-items: center; }
+.dialog .btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.dialog .btns span { padding: 6px 16px; border-radius: 16px; border: 1px solid #ccc; }
+.dialog .btns span.ok { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+
+/* コースの見出しとシラバス検索のリンク */
+.course { padding: 16px; }
+.course .name { font-size: 22px; font-weight: 700; color: #222; }
+.course .code { font-size: 13px; font-weight: 400; color: #777; margin-left: 12px; }
+.course .syl { margin-left: 10px; color: #2449a8; font-weight: 500; }
+.course .teacher { margin-top: 6px; color: #555; }
+.course .menu { margin-top: 18px; display: flex; gap: 6px; }
+.course .menu span { padding: 6px 14px; background: #f1fbe4; border: 1px solid #a9d877; font-size: 13px; color: #3a7d1c; }
+.course .news { margin-top: 14px; border: 1px solid #ddd; }
+.course .news div { padding: 9px 12px; border-bottom: 1px solid #eee; font-size: 13px; }
+
+/* シラバス風 */
+.s { color: #646464; font-size: 13px; }
+.s .header { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-bottom: 2px solid #666; }
+.s .header::before, .s .header::after { content: ""; width: 6px; height: 30px; background: #be0d00; }
+.s .header::after { margin-left: auto; }
+.s .header b { font-size: 16px; color: #333; }
+.s .main { display: flex; }
+.s .left { width: 140px; background: #e6e6e6; padding: 12px 10px; height: 500px; }
+.s .left div { background: #fff; border: 1px solid #999; padding: 6px 8px; margin-bottom: 8px; font-weight: 700; color: #333; font-size: 12px; }
+.s .right { flex: 1; padding: 10px 16px; }
+.s .crumb { font-size: 12px; margin-bottom: 10px; }
+.s h3 { border-left: 5px double #be0d00; padding: 3px 10px; font-size: 16px; font-weight: 400; margin-bottom: 10px; }
+.s table { border-collapse: collapse; width: 100%; margin-bottom: 10px; }
+.s th { background: #be0d00; color: #fff; font-weight: 400; padding: 5px 8px; border: 1px solid #ccc; text-align: left; }
+.s td { border: 1px solid #ccc; padding: 5px 8px; }
+.s h4 { border-bottom: 2px solid #be0d00; padding: 0 0 4px 5px; margin: 12px 0 6px; font-size: 14px; font-weight: 400; color: #333; }
+.s .item { padding: 0 6px; line-height: 1.8; }
+
+/* 拡張機能の通知 (toast.js と同じ見た目) */
+.toast { position: absolute; right: 24px; bottom: 24px; background: #1e293b; color: #fff; padding: 10px 16px; font-size: 13px; font-weight: 500; border: 1px solid rgba(255,255,255,.15); box-shadow: 0 4px 12px rgba(0,0,0,.25); display: flex; align-items: center; gap: 10px; font-family: 'Noto Sans JP', sans-serif; }
+.toast .ms { font-size: 17px; }
+.toast .act { display: inline-flex; align-items: center; gap: 4px; padding-left: 10px; border-left: 1px solid rgba(255,255,255,.3); font-weight: 700; }
+@keyframes toast { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ログイン画面 (一般的な体裁) */
+.login { height: 100%; background: #f3f4f6; display: grid; place-items: center; font-family: 'Noto Sans JP', sans-serif; }
+.login .box { width: 360px; background: #fff; border: 1px solid #d1d5db; padding: 26px 28px; }
+.login h3 { font-size: 18px; color: #111; margin-bottom: 18px; text-align: center; }
+.login label { display: block; font-size: 12px; color: #555; margin: 10px 0 4px; }
+.login .in { height: 34px; border: 1px solid #bbb; display: flex; align-items: center; padding: 0 10px; font-size: 14px; color: #222; position: relative; }
+.login .fill { animation: autofill .4s ease var(--t) both; }
+@keyframes autofill { from { background: #fff; } to { background: #e8f0fe; } }
+.login .btn { margin-top: 20px; height: 38px; background: #1f4e9c; color: #fff; display: grid; place-items: center; font-size: 14px; }
+.press { animation: press .3s ease var(--t) both; }
+@keyframes press { 0% { filter: none; } 50% { filter: brightness(.75); } 100% { filter: none; } }
+
+/* アカウント選択 (ブラウザが出す画面の一般的な体裁) */
+.chooser { position: absolute; right: 30px; top: 16px; width: 360px; background: #fff; border-radius: 8px; box-shadow: 0 12px 40px rgba(0,0,0,.28); padding: 18px; font-family: 'Noto Sans JP', sans-serif; font-size: 13px; color: #222; }
+.chooser .t { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+.chooser .d { color: #666; margin-bottom: 12px; }
+.chooser .acct { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px; }
+.chooser .acct .av { width: 34px; height: 34px; border-radius: 50%; background: #e3f6c8; color: var(--green-dark); display: grid; place-items: center; font-weight: 700; }
+.chooser .acct small { display: block; color: #777; }
+
+/* エラー画面 (一般的な体裁) */
+.err { padding: 90px 110px; font-family: 'Noto Sans JP', sans-serif; color: #333; }
+.err .ms { font-size: 56px; color: #9aa0a6; }
+.err h3 { font-size: 24px; font-weight: 500; margin: 20px 0 14px; color: #202124; }
+.err p { font-size: 14px; line-height: 1.7; color: #5f6368; }
+.err code { display: block; margin-top: 14px; font-size: 12px; color: #5f6368; }
+.err .btn { display: inline-block; margin-top: 30px; padding: 8px 20px; background: #1a73e8; color: #fff; border-radius: 4px; font-size: 14px; }
+
+/* カーソルとクリック */
+.cursor { position: absolute; left: 0; top: 0; width: 34px; height: 34px; z-index: 20; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+@keyframes move { from { transform: translate(var(--x0), var(--y0)); } to { transform: translate(var(--x1), var(--y1)); } }
+@keyframes move2 { from { transform: translate(var(--x1), var(--y1)); } to { transform: translate(var(--x2), var(--y2)); } }
+.ring { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 3px solid var(--green); border-radius: 50%; opacity: 0; z-index: 19; animation: ring .6s ease-out var(--t) forwards; }
+@keyframes ring { 0% { opacity: .9; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.4); } }
+
+/* 場面の切り替えで使う、ページの入れ替え */
+.layer { position: absolute; inset: 0; }
+
+/* タイトルと終わり */
+.center { position: absolute; inset: 0 0 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.logo { width: 168px; height: 168px; margin-bottom: 44px; }
+.big { font-size: 84px; font-weight: 900; letter-spacing: .01em; }
+.big small { display: block; font-size: 40px; font-weight: 700; color: var(--green-dark); margin-top: 10px; }
+.lead { margin-top: 36px; font-size: 34px; color: var(--ink-2); }
+.note { margin-top: 56px; font-size: 22px; color: var(--ink-3); }
+.url { font-feature-settings: normal; }
+
+/* 安心して使える */
+.points { position: absolute; left: 740px; top: 150px; width: 1060px; display: grid; gap: 28px; }
+.point { display: flex; align-items: center; gap: 32px; padding: 34px 40px; border: 1px solid var(--line); background: #fff; }
+.point .ms { font-size: 60px; color: var(--green); }
+.point b { display: block; font-size: 34px; margin-bottom: 6px; }
+.point span { font-size: 24px; color: var(--ink-2); }
+
+/* 設定 */
+.popup { position: absolute; right: 18px; top: 4px; width: 320px; zoom: 1.15; box-shadow: 0 12px 40px rgba(15,23,42,.22); border: 1px solid var(--line); background: #fff; }
+.popup img { display: block; width: 320px; height: 600px; }
+.popup .off { position: absolute; left: 0; top: 0; }
+.dim { position: absolute; inset: 0; background: rgba(15,23,42,.18); }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1. タイトル -->
+<section class="scene" style="--s:0s;--e:6.5s">
+  <div class="center">
+    <img class="logo a" style="--k:pop;--t:.2s" src="assets/icon.svg" alt="">
+    <div class="big a" style="--k:up;--t:.5s">manaba Customizer<small>for 中央大学</small></div>
+    <div class="lead a" style="--k:up;--t:1.0s">中央大学のmanabaを、もっと使いやすく。</div>
+    <div class="note a" style="--k:fade;--t:1.6s">中央大学および株式会社朝日ネットとは関係のない、非公式の拡張機能です</div>
+  </div>
+</section>
+
+<!-- 2. 誤答選択問題の強調 -->
+<section class="scene" style="--s:6.5s;--e:19s">
+  <div class="copy">
+    <div class="no a" style="--k:fade;--t:6.7s">01</div>
+    <div class="rule a" style="--k:grow;--t:6.8s"></div>
+    <h2 class="a" style="--k:up;--t:6.9s">誤りを選ぶ設問を<br>見落とさない</h2>
+    <p class="a" style="--k:up;--t:7.2s">「適切でない」「誤っている」などの語句を、黄色で目立たせます。</p>
+  </div>
+  <div class="browser a" style="--k:up;--t:6.6s">
+    <div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="url"><span><i class="ms">lock</i>room.chuo-u.ac.jp/ct/</span></div><div class="ext"><img src="assets/icon.svg" alt=""></div></div>
+    <div class="view"><div class="page m">
+      <div class="titlebar">小テスト</div>
+      <div class="sheet"><div class="sheet-title">小課題5</div>
+        <div class="meta">設問数<b>3</b>経過時間<b>00:03:12</b></div>
+        <div class="field"><div class="paper">
+          <div class="q">Q1: 日本国憲法に関する説明として<span class="hl" style="--t:12.6s">適切でない</span>ものを選択せよ。<span class="req">(選択必須)</span>
+            <ol><li><input type="radio">国民主権を基本原理の一つとしている</li><li><input type="radio">天皇は国政に関する権能を有しない</li><li><input type="radio">憲法改正には国民投票を必要としない</li></ol></div>
+          <div class="q">Q2: 三権分立の説明として正しいものを選択せよ。<span class="req">(選択必須)</span>
+            <ol><li><input type="radio">国会は国の唯一の立法機関である</li><li><input type="radio">内閣は最高裁判所の長官を任命する</li></ol></div>
+          <div class="q">Q3: 基本的人権について、<span class="hl" style="--t:13.4s">誤っている</span>ものを選択せよ。<span class="req">(選択必須)</span></div>
+        </div></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- 3. 回答欄を広く -->
+<section class="scene" style="--s:19s;--e:26s">
+  <div class="copy">
+    <div class="no a" style="--k:fade;--t:19.2s">02</div>
+    <div class="rule a" style="--k:grow;--t:19.3s"></div>
+    <h2 class="a" style="--k:up;--t:19.4s">回答欄を<br>広く、読みやすく</h2>
+    <p class="a" style="--k:up;--t:19.7s">レポートや記述問題の入力欄を広げ、文字も大きくします。</p>
+  </div>
+  <div class="browser">
+    <div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="url"><span><i class="ms">lock</i>room.chuo-u.ac.jp/ct/</span></div><div class="ext"><img src="assets/icon.svg" alt=""></div></div>
+    <div class="view"><div class="page m">
+      <div class="titlebar">レポート</div>
+      <div class="sheet"><div class="sheet-title">第5回 レポート課題</div>
+        <div class="report">
+          <p>違憲審査制の意義について、具体的な判例を一つ挙げて説明しなさい。</p>
+          <textarea style="--t:21.4s">違憲審査制は、法律や命令が憲法に違反していないかを裁判所が判断するしくみであり、少数者の人権を多数決から守る役割を持つ。</textarea>
+        </div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- 4. 時間割 -->
+<section class="scene" style="--s:26s;--e:40s">
+  <div class="copy">
+    <div class="no a" style="--k:fade;--t:26.2s">03</div>
+    <div class="rule a" style="--k:grow;--t:26.3s"></div>
+    <h2 class="a" style="--k:up;--t:26.4s">時間割を<br>自分好みに</h2>
+    <p class="a" style="--k:up;--t:26.7s">土曜日の列を隠して平日を広く。科目名も、クリックして変えられます。</p>
+  </div>
+  <div class="browser">
+    <div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="url"><span><i class="ms">lock</i>room.chuo-u.ac.jp/ct/home</span></div><div class="ext"><img src="assets/icon.svg" alt=""></div></div>
+    <div class="view"><div class="page m">
+      <div class="titlebar">コース一覧</div>
+      <div class="tabs"><span>サムネイル</span><span>リスト</span><span class="on">曜日</span></div>
+      <div class="tt" style="--t:28.6s">
+        <div class="h n"></div><div class="h">月</div><div class="h">火</div><div class="h">水</div><div class="h">木</div><div class="h">金</div><div class="h sat" style="--t:28.4s">土</div>
+        <div class="n">1</div><div class="c"><a>憲法</a><i class="icons"><b></b><b></b><b></b></i></div><div></div><div class="c"><a>ミクロ経済学</a><i class="icons"><b></b><b></b><b></b></i></div><div></div><div class="c"><a>英語 IA</a><i class="icons"><b></b><b></b><b></b></i></div><div class="sat" style="--t:28.4s"></div>
+        <div class="n">2</div><div></div><div class="c"><a>統計学</a><i class="icons"><b></b><b></b><b></b></i></div><div></div><div class="c"><a>民法総則</a><i class="icons"><b></b><b></b><b></b></i></div><div></div><div class="c sat" style="--t:28.4s"><a>集中講義</a></div>
+        <div class="n">3</div><div class="c"><a>基礎演習</a><i class="icons"><b></b><b></b><b></b></i></div><div></div><div class="c"><a>データベース論</a><i class="icons"><b></b><b></b><b></b></i></div><div></div><div></div><div class="sat" style="--t:28.4s"></div>
+        <div class="n">4</div><div></div><div class="c"><a>社会学概論</a><i class="icons"><b></b><b></b><b></b></i></div><div></div><div></div><div class="c"><a>健康・スポーツ</a><i class="icons"><b></b><b></b><b></b></i></div><div class="sat" style="--t:28.4s"></div>
+        <div class="n">5</div><div></div><div></div><div></div><div class="c"><a class="swap"><span class="a" style="--k:out;--t:34.6s;--dur:.2s">演習 II</span><span class="new a" style="--k:fade;--t:34.7s;--dur:.3s">山田ゼミ</span></a><i class="icons"><b></b><b></b><b></b></i></div><div></div><div class="sat" style="--t:28.4s"></div>
+      </div>
+      <div class="dialog" style="animation: pop .4s var(--ease) 32.4s both, out .2s ease 34.3s forwards">
+        <div class="host">room.chuo-u.ac.jp の内容</div>
+        <div class="msg">新しい科目名を入力してください（空欄にすると初期設定に戻ります）</div>
+        <div class="in"><span class="a" style="--k:out;--t:33.1s;--dur:.1s">演習 II</span><span class="abs a" style="--k:fade;--t:33.2s;--dur:.3s;left:8px">山田ゼミ</span></div>
+        <div class="btns"><span>キャンセル</span><span class="ok press" style="--t:34.1s">OK</span></div>
+      </div>
+    </div>
+    <svg class="cursor" viewBox="0 0 24 24" style="animation: move .9s var(--ease) 30.8s both, move2 .7s var(--ease) 33.6s forwards; --x0:420px;--y0:500px;--x1:684px;--y1:578px;--x2:748px;--y2:269px"><path d="M4 2l16 10-7 1.5 4 7.5-3 1.5-4-7.5L4 20z" fill="#111" stroke="#fff" stroke-width="1.2"/></svg>
+    <i class="ring" style="--t:31.9s;left:690px;top:581px"></i>
+    <i class="ring" style="--t:34.1s;left:754px;top:272px"></i>
+    </div>
+  </div>
+</section>
+
+<!-- 5. シラバス -->
+<section class="scene" style="--s:40s;--e:57s">
+  <div class="copy">
+    <div class="no a" style="--k:fade;--t:40.2s">04</div>
+    <div class="rule a" style="--k:grow;--t:40.3s"></div>
+    <h2 class="a" style="--k:up;--t:40.4s">シラバスを<br>すぐ開く</h2>
+    <p class="a" style="--k:up;--t:40.7s">コースの画面からシラバスへ。検索結果が1件なら、そのまま詳細を開きます。</p>
+  </div>
+  <div class="browser">
+    <div class="bar"><div class="dots"><i></i><i></i><i></i></div>
+      <div class="url">
+        <span class="a" style="--k:out;--t:44.4s;--dur:.2s"><i class="ms">lock</i>room.chuo-u.ac.jp/ct/course_101</span>
+        <span class="a" style="--k:fade;--t:44.5s;--dur:.2s"><i class="ms">lock</i>syllabus.chuo-u.ac.jp/syllabus/detail/</span>
+      </div>
+      <div class="ext"><img src="assets/icon.svg" alt=""></div></div>
+    <div class="view">
+      <div class="layer"><div class="page m">
+        <div class="course">
+          <span class="name">憲法</span><span class="code">0101<span class="syl a" style="--k:fade;--t:41.2s">シラバス検索</span></span>
+          <div class="teacher">山田 花子</div>
+          <div class="menu"><span>コースニュース</span><span>小テスト</span><span>レポート</span><span>コンテンツ</span></div>
+          <div class="news"><div>第6回の講義資料を公開しました</div><div>小課題5の締め切りは今週金曜日です</div><div>期末試験の範囲について</div></div>
+        </div>
+      </div></div>
+      <div class="layer a" style="--k:fade;--t:44.5s;--dur:.35s"><div class="page s">
+        <div class="header"><b>シラバスデータベース</b></div>
+        <div class="main"><div class="left"><div>フリーワード検索</div><div>条件指定検索</div></div>
+          <div class="right"><p class="crumb">ホーム ＞ 講義詳細：憲法</p><h3>シラバス</h3>
+            <table><tr><th>授業科目名</th><th>年度</th><th>学期</th><th>曜日・時限</th><th>担当教員</th><th>単位数</th></tr>
+            <tr><td>憲法</td><td>2026</td><td>前期</td><td>月1</td><td>山田 花子</td><td>2</td></tr></table>
+            <h4>授業の概要</h4><div class="item">日本国憲法の基本原理と人権規定について、代表的な判例を読みながら学びます。</div>
+            <h4>到達目標</h4><div class="item">憲法の基本的な考え方を理解し、具体的な事例に当てはめて説明できる。</div>
+            <h4>成績評価の方法・基準</h4><div class="item">期末試験 60%、小テスト 40%</div>
+          </div></div>
+        <div class="toast a" style="--k:toast;--t:45.6s;--dur:.4s"><i class="ms">description</i>1件だけだったので詳細を開きました<span class="act"><i class="ms">undo</i>検索結果</span></div>
+      </div></div>
+    </div>
+    <svg class="cursor" viewBox="0 0 24 24" style="animation: move 1s var(--ease) 42.2s both, fade .3s ease 42.0s backwards, out .2s ease 44.4s forwards; --x0:620px;--y0:520px;--x1:197px;--y1:96px"><path d="M4 2l16 10-7 1.5 4 7.5-3 1.5-4-7.5L4 20z" fill="#111" stroke="#fff" stroke-width="1.2"/></svg>
+    <i class="ring" style="--t:43.6s;left:203px;top:99px"></i>
+  </div>
+</section>
+
+<!-- 6. ログイン -->
+<section class="scene" style="--s:57s;--e:71s">
+  <div class="copy">
+    <div class="no a" style="--k:fade;--t:57.2s">05</div>
+    <div class="rule a" style="--k:grow;--t:57.3s"></div>
+    <h2 class="a" style="--k:up;--t:57.4s">ログインは<br>自動で</h2>
+    <p class="a" style="--k:up;--t:57.7s">ブラウザに保存したパスワードで、ボタンを押さずにログインします。</p>
+  </div>
+  <div class="browser">
+    <div class="bar"><div class="dots"><i></i><i></i><i></i></div>
+      <div class="url">
+        <span class="a" style="--k:out;--t:61.2s;--dur:.2s"><i class="ms">lock</i>gakunin-idp.c.chuo-u.ac.jp/pub/login.cgi</span>
+        <span class="a" style="--k:fade;--t:61.3s;--dur:.2s"><i class="ms">lock</i>room.chuo-u.ac.jp/ct/home</span>
+      </div>
+      <div class="ext"><img src="assets/icon.svg" alt=""></div></div>
+    <div class="view">
+      <div class="layer"><div class="page login"><div class="box">
+        <h3>ログイン</h3>
+        <label>ユーザー名</label><div class="in fill" style="--t:59.0s"><span class="a" style="--k:fade;--t:59.0s;--dur:.2s">a00000000</span></div>
+        <label>パスワード</label><div class="in fill" style="--t:59.0s"><span class="a" style="--k:fade;--t:59.0s;--dur:.2s">••••••••••</span></div>
+        <div class="btn press" style="--t:60.4s">ログイン</div>
+      </div></div></div>
+      <div class="layer a" style="--k:fade;--t:61.3s;--dur:.35s"><div class="page m">
+        <div class="titlebar">マイページ</div>
+        <div class="course"><div class="news"><div>【お知らせ】小課題5が公開されました</div><div>【お知らせ】第6回の講義資料を公開しました</div><div>【リマインダ】レポート課題の締め切りが近づいています</div></div></div>
+      </div></div>
+      <div class="chooser a" style="--k:pop;--t:65.0s;--dur:.45s">
+        <div class="t">ログインに使うアカウントを選択</div>
+        <div class="d">最初の1回だけ表示されます</div>
+        <div class="acct"><span class="av">a</span><div>a00000000<small>gakunin-idp.c.chuo-u.ac.jp</small></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. ログインループの自動復旧 -->
+<section class="scene" style="--s:71s;--e:83s">
+  <div class="copy">
+    <div class="no a" style="--k:fade;--t:71.2s">06</div>
+    <div class="rule a" style="--k:grow;--t:71.3s"></div>
+    <h2 class="a" style="--k:up;--t:71.4s">ログインの<br>ループを直す</h2>
+    <p class="a" style="--k:up;--t:71.7s">「リダイレクトが多すぎます」で進めなくなったら、ログインの記録を消して開き直します。</p>
+  </div>
+  <div class="browser">
+    <div class="bar"><div class="dots"><i></i><i></i><i></i></div>
+      <div class="url">
+        <span class="a" style="--k:out;--t:79.4s;--dur:.2s"><i class="ms">info</i>room.chuo-u.ac.jp/ct/home</span>
+        <span class="a" style="--k:fade;--t:79.5s;--dur:.2s"><i class="ms">lock</i>room.chuo-u.ac.jp/ct/home</span>
+      </div>
+      <div class="ext"><img src="assets/icon.svg" alt=""></div></div>
+    <div class="view">
+      <div class="layer"><div class="page err">
+        <i class="ms">sentiment_dissatisfied</i>
+        <h3>このページは動作していません</h3>
+        <p>room.chuo-u.ac.jp でリダイレクトが繰り返し行われました。</p>
+        <code>ERR_TOO_MANY_REDIRECTS</code>
+        <span class="btn">再読み込み</span>
+      </div></div>
+      <div class="layer a" style="--k:fade;--t:79.5s;--dur:.4s"><div class="page m">
+        <div class="titlebar">マイページ</div>
+        <div class="course"><div class="news"><div>【お知らせ】小課題5が公開されました</div><div>【お知らせ】第6回の講義資料を公開しました</div><div>【リマインダ】レポート課題の締め切りが近づいています</div></div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. 設定 -->
+<section class="scene" style="--s:83s;--e:93s">
+  <div class="copy">
+    <div class="no a" style="--k:fade;--t:83.2s">07</div>
+    <div class="rule a" style="--k:grow;--t:83.3s"></div>
+    <h2 class="a" style="--k:up;--t:83.4s">使う機能だけを<br>オンに</h2>
+    <p class="a" style="--k:up;--t:83.7s">ツールバーのアイコンから、機能ごとに切り替えられます。</p>
+  </div>
+  <div class="browser">
+    <div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="url"><span><i class="ms">lock</i>room.chuo-u.ac.jp/ct/home</span></div><div class="ext"><img src="assets/icon.svg" alt=""></div></div>
+    <div class="view">
+      <div class="page m">
+        <div class="titlebar">マイページ</div>
+        <div class="course"><div class="news"><div>【お知らせ】小課題5が公開されました</div><div>【お知らせ】第6回の講義資料を公開しました</div></div></div>
+      </div>
+      <div class="dim a" style="--k:fade;--t:84.6s;--dur:.3s"></div>
+      <div class="popup a" style="--k:fade;--t:84.6s;--dur:.3s">
+        <img src="assets/popup_on.png" alt="">
+        <img class="off a" style="--k:fade;--t:87.4s;--dur:.2s" src="assets/popup_off.png" alt="">
+        <img class="off a" style="--k:fade;--t:89.6s;--dur:.2s" src="assets/popup_on.png" alt="">
+      </div>
+    </div>
+    <svg class="cursor" viewBox="0 0 24 24" style="animation: move .9s var(--ease) 85.6s both, fade .3s ease 85.4s backwards; --x0:420px;--y0:600px;--x1:1004px;--y1:334px"><path d="M4 2l16 10-7 1.5 4 7.5-3 1.5-4-7.5L4 20z" fill="#111" stroke="#fff" stroke-width="1.2"/></svg>
+    <i class="ring" style="--t:87.2s;left:1010px;top:337px"></i>
+    <i class="ring" style="--t:89.4s;left:1010px;top:337px"></i>
+  </div>
+</section>
+
+<!-- 9. 安心して使える -->
+<section class="scene" style="--s:93s;--e:102s">
+  <div class="copy">
+    <div class="no a" style="--k:fade;--t:93.2s">08</div>
+    <div class="rule a" style="--k:grow;--t:93.3s"></div>
+    <h2 class="a" style="--k:up;--t:93.4s">安心して<br>使える</h2>
+  </div>
+  <div class="points">
+    <div class="point a" style="--k:up;--t:93.8s"><i class="ms">cloud_off</i><div><b>大学のサーバー以外に送らない</b><span>設定はブラウザに保存し、開発者には何も送りません。</span></div></div>
+    <div class="point a" style="--k:up;--t:96.2s"><i class="ms">key</i><div><b>パスワードは保存も送信もしない</b><span>ブラウザから受け取って、ログイン画面に入れるだけです。</span></div></div>
+    <div class="point a" style="--k:up;--t:98.6s"><i class="ms">code</i><div><b>ソースコードを公開</b><span>何をしているかを、誰でも確かめられます。</span></div></div>
+  </div>
+</section>
+
+<!-- 10. 終わり -->
+<section class="scene" style="--s:102s;--e:200s">
+  <div class="center">
+    <img class="logo a" style="--k:pop;--t:102.2s" src="assets/icon.svg" alt="">
+    <div class="big a" style="--k:up;--t:102.5s">manaba Customizer<small>for 中央大学</small></div>
+    <div class="lead url a" style="--k:up;--t:103.0s">github.com/v76nl/crx-manaba-customizer</div>
+    <div class="note a" style="--k:fade;--t:103.5s">非公式の拡張機能です。中央大学および株式会社朝日ネットとは関係ありません</div>
+  </div>
+</section>
+
+</div>
+<script>
+// 画面の大きさに合わせて 1920x1080 の舞台を縮める
+const stage = document.getElementById('stage');
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `scale(${s})`;
+}
+addEventListener('resize', fit);
+fit();
+
+// 書き出し用: 全アニメーションを止めて、指定した秒の状態にする
+window.seek = t => {
+  for (const a of document.getAnimations()) {
+    a.pause();
+    a.currentTime = t * 1000;
+  }
+};
+
+// ?t=秒 でその時点から再生する (確認用)
+const start = Number(new URLSearchParams(location.search).get('t'));
+if (start) document.fonts.ready.then(() => {
+  for (const a of document.getAnimations()) a.currentTime = start * 1000;
+});
+</script>
+</body>
+</html>
