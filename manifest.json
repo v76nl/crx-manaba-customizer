@@ -37,6 +37,11 @@
             "run_at": "document_idle"
         },
         {
+            "matches": ["https://gakunin-idp.c.chuo-u.ac.jp/saml/*"],
+            "js": ["src/content/idp_error.js"],
+            "run_at": "document_idle"
+        },
+        {
             "matches": [
                 "https://syllabus.chuo-u.ac.jp/syllabus/conditions-result/*",
                 "https://syllabus.chuo-u.ac.jp/syllabus/detail/*"
