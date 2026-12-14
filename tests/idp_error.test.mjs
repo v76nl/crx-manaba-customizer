@@ -5,6 +5,7 @@ import {
     ROOM,
     closePage,
     launchBrowser,
+    redirect,
     sendHtml,
     startServer,
     until,
@@ -16,39 +17,54 @@ const STALE_PAGE = `<!doctype html><title>Error</title><body>
 <h1>認証リクエストが見つかりませんでした。</h1>
 <p>Could not find cached version of authentication request with ID _0123 (saml2)</p>
 <p>Error ID: 0000</p>`;
+const STALE_PATH = "/saml/saml2/idp/SSOService.php";
+const STALE_URL = `https://${IDP}${STALE_PATH}?RequestID=_old&RelayState=ss%3Amem%3Aabc`;
+const COURSE_URL = `https://${ROOM}/ct/course_101`;
 
 const visits = [];
-const visitsTo = (host) => visits.filter((v) => v.host === host);
+const visitsTo = (host, pathname) =>
+    visits.filter((v) => v.host === host && v.path === pathname);
+// コースのページを開いたとき、あと何回、行き止まりの画面へ送るか
+let staleRemaining = 0;
 
 function handle(req, res, { host, url }) {
     visits.push({ host, path: url.pathname });
-    if (host === IDP && url.pathname === "/saml/saml2/idp/SSOService.php") {
-        return sendHtml(res, STALE_PAGE);
+    if (host === IDP && url.pathname === STALE_PATH) {
+        // 2回目の復旧で削除されるか確かめるため、認証サーバーのセッションCookieを置く
+        return sendHtml(res, STALE_PAGE, {
+            "Set-Cookie": "SimpleSAMLSessionID=test; Path=/; Secure"
+        });
     }
     if (host === IDP && url.pathname === "/saml/other") {
         return sendHtml(res, "<title>other</title>別の画面");
     }
-    if (host === ROOM && url.pathname === "/ct/home") {
-        // loopBack のときは、manabaを開き直しても同じ画面に戻ってくる状況を作る
-        if (loopBack) {
-            res.writeHead(302, {
-                Location: `https://${IDP}/saml/saml2/idp/SSOService.php?RequestID=_again`
-            });
-            return res.end();
+    if (host === IDP && url.pathname === "/sso/timeout.cgi") {
+        return sendHtml(res, "<title>logout</title>");
+    }
+    if (host === ROOM && url.pathname === "/ct/course_101") {
+        if (staleRemaining > 0) {
+            staleRemaining--;
+            return redirect(res, STALE_URL);
         }
-        return sendHtml(res, "<title>manaba</title>home");
+        return sendHtml(res, "<title>course</title>コース");
     }
     return sendHtml(res, "<title>ok</title>ok");
 }
 
-let loopBack = false;
 let server;
 let browser;
 
-const STALE_URL = () =>
-    `https://${IDP}/saml/saml2/idp/SSOService.php?RequestID=_old&RelayState=ss%3Amem%3Aabc`;
-
-describe("認証リクエストが見つからない画面からの復帰", () => {
+const readLog = () =>
+    browser.worker.evaluate(async () => {
+        const { redirectRecoveryLog = [] } =
+            await chrome.storage.local.get("redirectRecoveryLog");
+        return redirectRecoveryLog.filter((e) => e.cause === "stale-request");
+    });
+const clearLog = () =>
+    browser.worker.evaluate(() =>
+        chrome.storage.local.remove("redirectRecoveryLog")
+    );
+describe("認証リクエストが見つからない画面からの復旧", () => {
     before(async () => {
         server = await startServer(handle);
         browser = await launchBrowser({ port: server.port });
@@ -58,27 +74,66 @@ describe("認証リクエストが見つからない画面からの復帰", () =
         await server?.close();
     });
 
-    test("manabaのホームを開き直す", async () => {
-        loopBack = false;
+    test("元のコースのページを開き直す", async () => {
+        staleRemaining = 1;
         visits.length = 0;
+        await clearLog();
         const page = await browser.context.newPage();
-        await page.goto(STALE_URL());
-        await until(() => page.url() === `https://${ROOM}/ct/home`);
-        assert.equal(await page.title(), "manaba");
+        await page.goto(COURSE_URL);
+        await until(async () => (await page.title()) === "course");
+        assert.equal(page.url(), COURSE_URL);
+        const log = await readLog();
+        assert.equal(log.length, 1);
+        assert.equal(log[0].result, "retried");
+        assert.deepEqual(log[0].removedCookies, []);
+        // ログには、URLのクエリ (RequestID など) を残さない
+        assert.equal(log[0].pathname, STALE_PATH);
+        assert.ok(!JSON.stringify(log).includes("RequestID"));
         await closePage(page);
     });
 
-    test("開き直しても同じ画面に戻るときは、繰り返さない", async () => {
-        loopBack = true;
+    test("2回続いたら、セッションのCookieを削除してから開き直す", async () => {
+        staleRemaining = 2;
         visits.length = 0;
+        await clearLog();
         const page = await browser.context.newPage();
-        await page.goto(STALE_URL());
-        await until(() => visitsTo(ROOM).length >= 1);
-        await wait(2500);
-        assert.equal(visitsTo(ROOM).length, 1);
-        assert.match(page.url(), /SSOService\.php\?RequestID=_again/);
+        await page.goto(COURSE_URL);
+        await until(async () => (await page.title()) === "course");
+        const log = await readLog();
+        assert.deepEqual(
+            log.map((e) => [e.attempt, e.result]),
+            [
+                [1, "retried"],
+                [2, "retried"]
+            ]
+        );
+        assert.ok(log[1].removedCookies.includes("SimpleSAMLSessionID"));
         await closePage(page);
-        loopBack = false;
+    });
+
+    test("直らないときは、3回目で諦める", async () => {
+        staleRemaining = 99;
+        visits.length = 0;
+        await clearLog();
+        const page = await browser.context.newPage();
+        await page.goto(COURSE_URL);
+        await until(async () =>
+            (await readLog()).some((e) => e.result === "gave-up")
+        );
+        await wait(1500);
+        assert.equal(visitsTo(ROOM, "/ct/course_101").length, 3);
+        assert.equal(await page.title(), "Error");
+        await closePage(page);
+        staleRemaining = 0;
+    });
+
+    test("行き止まりの画面を直接開いたときは、manabaを開く", async () => {
+        visits.length = 0;
+        await clearLog();
+        const page = await browser.context.newPage();
+        await page.goto(STALE_URL);
+        await until(() => page.url().startsWith(`https://${ROOM}/ct/`));
+        await closePage(page);
     });
 
     test("ほかの画面では何もしない", async () => {
@@ -86,7 +141,7 @@ describe("認証リクエストが見つからない画面からの復帰", () =
         const page = await browser.context.newPage();
         await page.goto(`https://${IDP}/saml/other`);
         await wait(1500);
-        assert.equal(visitsTo(ROOM).length, 0);
+        assert.equal(visits.filter((v) => v.host === ROOM).length, 0);
         assert.equal(await page.title(), "other");
         await closePage(page);
     });
@@ -97,9 +152,9 @@ describe("認証リクエストが見つからない画面からの復帰", () =
         );
         visits.length = 0;
         const page = await browser.context.newPage();
-        await page.goto(STALE_URL());
+        await page.goto(STALE_URL);
         await wait(1500);
-        assert.equal(visitsTo(ROOM).length, 0);
+        assert.equal(visits.filter((v) => v.host === ROOM).length, 0);
         await closePage(page);
         await browser.worker.evaluate(() =>
             chrome.storage.sync.set({ autoRecoverRedirectLoop: true })

@@ -22,6 +22,8 @@ const LOGOUT_TIMEOUT_MS = 8000;
 const MAX_LOG_ENTRIES = 20;
 
 const LOG_KEY = "redirectRecoveryLog";
+// 認証サーバーの「認証リクエストが見つかりませんでした」の画面から届く知らせ
+const STALE_REQUEST_MESSAGE = "staleAuthRequest"; // idp_error.js と合わせる
 const returnUrlKey = (tabId) => `redirectRecovery:returnUrl:${tabId}`;
 const attemptsKey = (tabId) => `redirectRecovery:attempts:${tabId}`;
 const startedOnSsoKey = (tabId) => `redirectRecovery:startedOnSso:${tabId}`;
@@ -133,6 +135,37 @@ async function recover({ tabId, url }) {
     await chrome.tabs.update(tabId, { url: returnUrl || FALLBACK_URL });
 }
 
+// 「認証リクエストが見つかりませんでした」の画面からの復旧
+// ログイン途中の情報が認証サーバーに残っていないため、元のmanabaのページを開き直してログインをやり直す。
+// 開き直してもまた同じ画面になるときは、2回目にセッションのCookieも削除する
+async function recoverStaleRequest({ tabId, url }) {
+    const settings = await getSettings();
+    if (!settings.enabled || !settings.autoRecoverRedirectLoop) return;
+
+    const attempt = await nextAttempt(tabId);
+    const { host, pathname } = new URL(url);
+    const logEntry = {
+        at: new Date().toISOString(),
+        cause: "stale-request",
+        host,
+        pathname,
+        attempt
+    };
+
+    if (attempt > MAX_ATTEMPTS) {
+        await appendLog({ ...logEntry, result: "gave-up" });
+        await notifyRecoveryFailed(tabId);
+        return;
+    }
+
+    const removedCookies = attempt === 1 ? [] : await clearAllSessions();
+    await appendLog({ ...logEntry, result: "retried", removedCookies });
+
+    const key = returnUrlKey(tabId);
+    const { [key]: returnUrl } = await chrome.storage.session.get(key);
+    await chrome.tabs.update(tabId, { url: returnUrl || FALLBACK_URL });
+}
+
 export function registerRedirectRecovery() {
     // タブごとに移動の開始元と、復旧後に戻るmanabaのURLを記憶する
     chrome.webNavigation.onBeforeNavigate.addListener(
@@ -165,6 +198,20 @@ export function registerRedirectRecovery() {
         },
         { url: [{ hostEquals: MANABA_HOST }, { hostEquals: IDP_HOST }] }
     );
+
+    chrome.runtime.onMessage.addListener((message, sender) => {
+        if (message?.type !== STALE_REQUEST_MESSAGE) return;
+        // この拡張機能が認証サーバーのページで動かしたスクリプトからの知らせだけを受け付ける
+        if (sender.id !== chrome.runtime.id || !sender.tab || !sender.url) return;
+        const { protocol, hostname } = new URL(sender.url);
+        if (protocol !== "https:" || hostname !== IDP_HOST) return;
+
+        recoverStaleRequest({ tabId: sender.tab.id, url: sender.url }).catch(
+            (err) => {
+                console.error("[manaba-customizer] Recovery failed:", err);
+            }
+        );
+    });
 
     chrome.tabs.onRemoved.addListener((tabId) => {
         chrome.storage.session.remove([
