@@ -17,6 +17,7 @@ import {
     until,
     wait
 } from "../../tests/helpers/harness.mjs";
+import { coursePage } from "./course_page.mjs";
 
 const OUT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const RAW_DIR = fs.mkdtempSync(path.join(OUT_DIR, ".raw-"));
@@ -71,17 +72,6 @@ const QUIZ = page(
 <ol><li><input type="radio" name="c">表現の自由は公共の福祉による制約を受けることがある</li>
 <li><input type="radio" name="c">外国人にはいかなる人権も保障されない</li></ol></div>
 </div></div></div>`
-);
-
-const COURSE = page(
-    "コース",
-    `${MANABA_CSS}
-  .pageheader-course-coursename { margin: 16px; font-size: 20px; font-weight: 700; }
-  .pageheader-course-coursename a { color: #222; }
-  .coursecode { font-size: 13px; font-weight: 400; color: #777; margin-left: 12px; }
-  .pageheader-course-courseteacher { margin: 0 16px; color: #555; }`,
-    `<div class="pageheader-course-coursename"><a id="coursename" href="/ct/course_101">憲法</a><span class="coursecode">0101</span></div>
-<div class="pageheader-course-courseteacher"><span class="courseteacher-name"><span>山田 花子</span></span></div>`
 );
 
 const cell = (id, name) =>
@@ -159,14 +149,6 @@ const RESULTS = page(
 const LOGIN_ERROR = page("エラー", "", "<h1>認証リクエストが見つかりませんでした。</h1>");
 let loginFails = false;
 
-// 復旧後に開くコースのページ
-const COURSE_NEWS = COURSE.replace(
-    "</body>",
-    `<div class="titlebar">コースニュース</div>
-<style>.news { margin: 0 16px; border: 1px solid #ddd; } .news div { padding: 11px 12px; border-bottom: 1px solid #eee; }</style>
-<div class="news"><div>第6回の講義資料を公開しました</div><div>小課題5の締め切りは今週金曜日です</div><div>期末試験の範囲について</div><div>第5回の講義資料を公開しました</div><div>レポートの提出方法について</div><div>第4回の講義資料を公開しました</div></div></body>`
-);
-
 function handle(req, res, { host, url }) {
     if (host === IDP) return sendHtml(res, LOGIN_ERROR);
     if (host === ROOM && url.pathname === "/ct/course_201") {
@@ -174,10 +156,11 @@ function handle(req, res, { host, url }) {
             loginFails = false;
             return redirect(res, `https://${IDP}/saml/saml2/idp/SSOService.php?RequestID=_0`);
         }
-        return sendHtml(res, COURSE_NEWS);
+        // 小さく載せるため、縮小したページの左側だけを撮る
+        return sendHtml(res, coursePage(201, { zoom: 0.78, width: 1000 }));
     }
     if (host === ROOM && url.pathname === "/ct/quiz") return sendHtml(res, QUIZ);
-    if (host === ROOM && url.pathname === "/ct/course_101") return sendHtml(res, COURSE);
+    if (host === ROOM && url.pathname === "/ct/course_101") return sendHtml(res, coursePage(101));
     if (host === ROOM && url.pathname === "/ct/home") return sendHtml(res, TIMETABLE);
     if (host === SYLLABUS && url.pathname === "/syllabus/conditions-result/") {
         return sendHtml(res, RESULTS);
@@ -233,7 +216,7 @@ const SCENES = [
         file: "05-recovery",
         title: "ログインのエラーから自動で復帰",
         text: "ログインの途中で止まっても、開こうとしていたページを自動で開き直します。",
-        size: { width: 350, height: 438 },
+        size: { width: 400, height: 400 },
         async shoot(page) {
             loginFails = true;
             await page.goto(`https://${ROOM}/ct/course_201`);
@@ -263,7 +246,7 @@ const compose = (scene, image, popup) => `<!doctype html>
   .stage { position: absolute; left: 426px; top: 72px; width: ${SHOT.width + 2}px; height: ${SHOT.height + 2}px; }
   .screen { border: 1px solid #e2e8f0; display: block; }
   .recovery { width: 100%; height: 100%; background: #f1f5f9; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
-  .errors { width: 330px; display: grid; gap: 20px; }
+  .errors { width: 290px; display: grid; gap: 20px; }
   .recovery img { display: block; box-shadow: 0 12px 40px rgba(15, 23, 42, 0.18); }
   .errors img { width: 100%; }
   .stage.popup { background: #f1f5f9; display: flex; align-items: center; justify-content: center; overflow: hidden; }
