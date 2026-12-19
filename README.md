@@ -9,6 +9,7 @@
   <img src="store/screenshots/02-syllabus.jpg" width="49%" alt="シラバスの詳細ページの右下に、自動で開いたことを知らせる通知が出た画面">
   <img src="store/screenshots/03-timetable.jpg" width="49%" alt="土曜日の列を隠した時間割の画面">
   <img src="store/screenshots/04-popup.jpg" width="49%" alt="機能ごとのオン・オフを切り替えるポップアップの画面">
+  <img src="store/screenshots/05-recovery.jpg" width="49%" alt="ログインのエラー3種類と、自動で開き直したコースのページを並べた画面">
 </p>
 
 画面はすべて、模擬ページで撮影したものです。

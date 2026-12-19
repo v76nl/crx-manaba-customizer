@@ -1,14 +1,16 @@
 // Chrome ウェブストアに載せるスクリーンショット (1280×800) を作る
 // 実際のmanabaとシラバスには接続せず、配色と構成をまねた模擬ページに拡張機能を読み込ませて撮影する。
 // ロゴや実在の教員名は入れない。
-// 使い方: node store/screenshots/capture.mjs
+// 使い方: node store/screenshots/capture.mjs [撮る画像の名前 (例: 05-recovery)]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+    IDP,
     ROOM,
     SYLLABUS,
     launchBrowser,
+    redirect,
     sendHtml,
     startServer,
     until,
@@ -152,7 +154,27 @@ const RESULTS = page(
 <table><tr><td>憲法</td><td><a href="/syllabus/detail/?id=101">詳細</a></td></tr></table>`
 );
 
+// ログインが行き止まりになる画面 (文言だけをまねたもの)
+const LOGIN_ERROR = page("エラー", "", "<h1>認証リクエストが見つかりませんでした。</h1>");
+let loginFails = false;
+
+// 復旧後に開くコースのページ
+const COURSE_NEWS = COURSE.replace(
+    "</body>",
+    `<div class="titlebar">コースニュース</div>
+<style>.news { margin: 0 16px; border: 1px solid #ddd; } .news div { padding: 11px 12px; border-bottom: 1px solid #eee; }</style>
+<div class="news"><div>第6回の講義資料を公開しました</div><div>小課題5の締め切りは今週金曜日です</div><div>期末試験の範囲について</div><div>第5回の講義資料を公開しました</div></div></body>`
+);
+
 function handle(req, res, { host, url }) {
+    if (host === IDP) return sendHtml(res, LOGIN_ERROR);
+    if (host === ROOM && url.pathname === "/ct/course_201") {
+        if (loginFails) {
+            loginFails = false;
+            return redirect(res, `https://${IDP}/saml/saml2/idp/SSOService.php?RequestID=_0`);
+        }
+        return sendHtml(res, COURSE_NEWS);
+    }
     if (host === ROOM && url.pathname === "/ct/quiz") return sendHtml(res, QUIZ);
     if (host === ROOM && url.pathname === "/ct/course_101") return sendHtml(res, COURSE);
     if (host === ROOM && url.pathname === "/ct/home") return sendHtml(res, TIMETABLE);
@@ -201,6 +223,28 @@ const SCENES = [
         title: "使う機能だけをオンに",
         text: "ツールバーのアイコンから、機能ごとにオン・オフを切り替えられます。",
         popup: true
+    },
+    {
+        file: "05-recovery",
+        title: "ログインのエラーから自動で復帰",
+        text: "ログインの途中で止まっても、開こうとしていたページを自動で開き直します。",
+        size: { width: 400, height: 376 },
+        async shoot(page) {
+            loginFails = true;
+            await page.goto(`https://${ROOM}/ct/course_201`);
+            // 拡張機能が実際にエラーの画面から戻るのを待つ
+            await page.locator("#coursename").waitFor();
+            await wait(800);
+        },
+        stage: (image) => `<div class="recovery">
+  <div class="errors">
+    <div><b>リダイレクトが多すぎます</b><span>ERR_TOO_MANY_REDIRECTS</span></div>
+    <div><b>認証リクエストが見つかりませんでした</b></div>
+    <div><b>タイムアウトしました</b></div>
+  </div>
+  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#5ea832" stroke-width="2.5"><path d="M3 12h17M13 5l7 7-7 7"/></svg>
+  <img src="${image}">
+</div>`
     }
 ];
 
@@ -215,11 +259,17 @@ const compose = (scene, image, popup) => `<!doctype html>
   p { font-size: 17px; line-height: 1.8; margin: 0; color: #475569; word-break: auto-phrase; }
   .stage { position: absolute; left: 426px; top: 72px; width: ${SHOT.width + 2}px; height: ${SHOT.height + 2}px; }
   .screen { border: 1px solid #e2e8f0; display: block; }
+  .recovery { width: 100%; height: 100%; background: #f1f5f9; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; }
+  .errors { width: 270px; display: grid; gap: 20px; }
+  .errors div { background: #fff; height: 112px; padding: 0 20px; display: flex; flex-direction: column; justify-content: center; gap: 6px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08); }
+  .errors b { font-size: 17px; line-height: 1.5; word-break: auto-phrase; }
+  .errors span { font-size: 12px; color: #64748b; }
+  .recovery img { box-shadow: 0 12px 40px rgba(15, 23, 42, 0.18); }
   .stage.popup { background: #f1f5f9; display: flex; align-items: center; justify-content: center; overflow: hidden; }
   .stage.popup img { box-shadow: 0 12px 40px rgba(15, 23, 42, 0.18); max-height: ${SHOT.height - 48}px; }
 </style></head><body>
 <div class="copy"><div class="rule"></div><h1>${scene.title}</h1><p>${scene.text}</p></div>
-<div class="stage${popup ? " popup" : ""}"><img class="${popup ? "" : "screen"}" src="${image}"></div>
+<div class="stage${popup ? " popup" : ""}">${scene.stage ? scene.stage(image) : `<img class="${popup ? "" : "screen"}" src="${image}">`}</div>
 </body></html>`;
 
 const server = await startServer(handle);
@@ -230,7 +280,8 @@ try {
         chrome.storage.sync.set({ subjectTitles: { course_110: "山田ゼミ" } })
     );
 
-    for (const scene of SCENES) {
+    const only = process.argv[2];
+    for (const scene of SCENES.filter((s) => !only || s.file === only)) {
         const raw = path.join(RAW_DIR, `${scene.file}.png`);
         const page = await browser.context.newPage();
         if (scene.popup) {
@@ -239,7 +290,7 @@ try {
             await wait(800);
             await page.screenshot({ path: raw, fullPage: true });
         } else {
-            await page.setViewportSize(SHOT);
+            await page.setViewportSize(scene.size || SHOT);
             await scene.shoot(page);
             await page.screenshot({ path: raw });
         }
