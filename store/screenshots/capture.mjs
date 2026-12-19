@@ -1,4 +1,5 @@
 // Chrome ウェブストアに載せるスクリーンショット (1280×800) を作る
+// ログインのエラー画面だけは、本物を撮ったもの (capture_errors.mjs) を使う。
 // 実際のmanabaとシラバスには接続せず、配色と構成をまねた模擬ページに拡張機能を読み込ませて撮影する。
 // ロゴや実在の教員名は入れない。
 // 使い方: node store/screenshots/capture.mjs [撮る画像の名前 (例: 05-recovery)]
@@ -163,7 +164,7 @@ const COURSE_NEWS = COURSE.replace(
     "</body>",
     `<div class="titlebar">コースニュース</div>
 <style>.news { margin: 0 16px; border: 1px solid #ddd; } .news div { padding: 11px 12px; border-bottom: 1px solid #eee; }</style>
-<div class="news"><div>第6回の講義資料を公開しました</div><div>小課題5の締め切りは今週金曜日です</div><div>期末試験の範囲について</div><div>第5回の講義資料を公開しました</div></div></body>`
+<div class="news"><div>第6回の講義資料を公開しました</div><div>小課題5の締め切りは今週金曜日です</div><div>期末試験の範囲について</div><div>第5回の講義資料を公開しました</div><div>レポートの提出方法について</div><div>第4回の講義資料を公開しました</div></div></body>`
 );
 
 function handle(req, res, { host, url }) {
@@ -186,6 +187,10 @@ function handle(req, res, { host, url }) {
     }
     sendHtml(res, page("", "", ""));
 }
+
+// 本物のエラー画面 (大学のロゴが入る部分は切り取ってある)
+const errorImage = (name) =>
+    `data:image/png;base64,${fs.readFileSync(path.join(OUT_DIR, "errors", `${name}-narrow.png`)).toString("base64")}`;
 
 const SCENES = [
     {
@@ -228,7 +233,7 @@ const SCENES = [
         file: "05-recovery",
         title: "ログインのエラーから自動で復帰",
         text: "ログインの途中で止まっても、開こうとしていたページを自動で開き直します。",
-        size: { width: 400, height: 376 },
+        size: { width: 350, height: 438 },
         async shoot(page) {
             loginFails = true;
             await page.goto(`https://${ROOM}/ct/course_201`);
@@ -238,9 +243,7 @@ const SCENES = [
         },
         stage: (image) => `<div class="recovery">
   <div class="errors">
-    <div><b>リダイレクトが多すぎます</b><span>ERR_TOO_MANY_REDIRECTS</span></div>
-    <div><b>認証リクエストが見つかりませんでした</b></div>
-    <div><b>タイムアウトしました</b></div>
+    ${["redirect", "request", "timeout"].map((name) => `<img src="${errorImage(name)}">`).join("")}
   </div>
   <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#5ea832" stroke-width="2.5"><path d="M3 12h17M13 5l7 7-7 7"/></svg>
   <img src="${image}">
@@ -259,12 +262,10 @@ const compose = (scene, image, popup) => `<!doctype html>
   p { font-size: 17px; line-height: 1.8; margin: 0; color: #475569; word-break: auto-phrase; }
   .stage { position: absolute; left: 426px; top: 72px; width: ${SHOT.width + 2}px; height: ${SHOT.height + 2}px; }
   .screen { border: 1px solid #e2e8f0; display: block; }
-  .recovery { width: 100%; height: 100%; background: #f1f5f9; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; }
-  .errors { width: 270px; display: grid; gap: 20px; }
-  .errors div { background: #fff; height: 112px; padding: 0 20px; display: flex; flex-direction: column; justify-content: center; gap: 6px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08); }
-  .errors b { font-size: 17px; line-height: 1.5; word-break: auto-phrase; }
-  .errors span { font-size: 12px; color: #64748b; }
-  .recovery img { box-shadow: 0 12px 40px rgba(15, 23, 42, 0.18); }
+  .recovery { width: 100%; height: 100%; background: #f1f5f9; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
+  .errors { width: 330px; display: grid; gap: 20px; }
+  .recovery img { display: block; box-shadow: 0 12px 40px rgba(15, 23, 42, 0.18); }
+  .errors img { width: 100%; }
   .stage.popup { background: #f1f5f9; display: flex; align-items: center; justify-content: center; overflow: hidden; }
   .stage.popup img { box-shadow: 0 12px 40px rgba(15, 23, 42, 0.18); max-height: ${SHOT.height - 48}px; }
 </style></head><body>
