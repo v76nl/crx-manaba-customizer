@@ -43,6 +43,15 @@ async function shoot(browser, name, url, size, view) {
     });
     await page.goto(url).catch(() => {});
     await page.waitForTimeout(1500);
+    // サーバーの記録と照合できる番号は、載せる必要がないので消す
+    await page.evaluate(() => {
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+            const node = walker.currentNode;
+            node.textContent = node.textContent.replace(/Error ID:\s*\w+/, "");
+        }
+        if (/Error ID/.test(document.body.innerText)) throw new Error("Error ID が残っています");
+    });
     // ロゴのある帯より下だけを撮る
     const top = await page.evaluate(() => {
         const header = document.querySelector("header");

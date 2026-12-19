@@ -1,14 +1,16 @@
-// 動画に使うポップアップの画像を、実際の拡張機能から撮る
+// 動画に使うポップアップとコースの画面を、実際の拡張機能から撮る
 // 使い方: node store/video/capture_assets.mjs
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { launchBrowser, wait } from "../../tests/helpers/harness.mjs";
+import { ROOM, launchBrowser, sendHtml, startServer, wait } from "../../tests/helpers/harness.mjs";
+import { coursePage } from "../screenshots/course_page.mjs";
 
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "assets");
 fs.mkdirSync(OUT, { recursive: true });
 
-const browser = await launchBrowser();
+const server = await startServer((req, res) => sendHtml(res, coursePage(101, { zoom: 2 })));
+const browser = await launchBrowser({ port: server.port });
 try {
     for (const [name, settings] of [
         ["popup_on.png", { removeSaturday: true }],
@@ -25,6 +27,20 @@ try {
         await page.close();
         console.log(name);
     }
+
+    // コースの画面。シラバスのリンクが現れる前と後を、動画の表示の2倍の大きさで撮る
+    const page = await browser.context.newPage();
+    await page.setViewportSize({ width: 1079 * 2, height: 719 * 2 });
+    await page.goto(`https://${ROOM}/ct/course_101`);
+    const link = page.locator(".manaba-syllabus-link");
+    await link.waitFor();
+    await page.screenshot({ path: path.join(OUT, "course_link.png") });
+    const box = await link.boundingBox();
+    console.log("リンクの中心", (box.x + box.width / 2) / 2, (box.y + box.height / 2) / 2);
+    await link.evaluate((el) => (el.style.visibility = "hidden"));
+    await page.screenshot({ path: path.join(OUT, "course.png") });
+    await page.close();
 } finally {
     await browser.close();
+    await server.close();
 }

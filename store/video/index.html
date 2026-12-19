@@ -142,12 +142,6 @@ body { display: grid; place-items: center; }
 
 /* コースの見出しとシラバス検索のリンク */
 .course { padding: 16px; }
-.course .name { font-size: 22px; font-weight: 700; color: #222; }
-.course .code { font-size: 13px; font-weight: 400; color: #777; margin-left: 12px; }
-.course .syl { margin-left: 10px; color: #2449a8; font-weight: 500; }
-.course .teacher { margin-top: 6px; color: #555; }
-.course .menu { margin-top: 18px; display: flex; gap: 6px; }
-.course .menu span { padding: 6px 14px; background: #f1fbe4; border: 1px solid #a9d877; font-size: 13px; color: #3a7d1c; }
 .course .news { margin-top: 14px; border: 1px solid #ddd; }
 .course .news div { padding: 9px 12px; border-bottom: 1px solid #eee; font-size: 13px; }
 
@@ -195,7 +189,7 @@ body { display: grid; place-items: center; }
 .chooser .acct .av { width: 34px; height: 34px; border-radius: 50%; background: #e3f6c8; color: var(--green-dark); display: grid; place-items: center; font-weight: 700; }
 .chooser .acct small { display: block; color: #777; }
 
-/* 本物のエラー画面 (screenshots/capture_errors.mjs で撮ったもの) */
+/* 撮影した画面。エラーは本物 (screenshots/capture_errors.mjs)、コースは模擬ページ (capture_assets.mjs) */
 .shot { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 
 /* カーソルとクリック */
@@ -343,14 +337,8 @@ body { display: grid; place-items: center; }
       </div>
       <div class="ext"><img src="assets/icon.svg" alt=""></div></div>
     <div class="view">
-      <div class="layer"><div class="page m">
-        <div class="course">
-          <span class="name">憲法</span><span class="code">0101<span class="syl a" style="--k:fade;--t:41.2s">シラバス検索</span></span>
-          <div class="teacher">山田 花子</div>
-          <div class="menu"><span>コースニュース</span><span>小テスト</span><span>レポート</span><span>コンテンツ</span></div>
-          <div class="news"><div>第6回の講義資料を公開しました</div><div>小課題5の締め切りは今週金曜日です</div><div>期末試験の範囲について</div></div>
-        </div>
-      </div></div>
+      <div class="layer"><img class="shot" src="assets/course.png" alt=""></div>
+      <div class="layer a" style="--k:fade;--t:41.2s"><img class="shot" src="assets/course_link.png" alt=""></div>
       <div class="layer a" style="--k:fade;--t:44.5s;--dur:.35s"><div class="page s">
         <div class="header"><b>シラバスデータベース</b></div>
         <div class="main"><div class="left"><div>フリーワード検索</div><div>条件指定検索</div></div>
@@ -364,8 +352,8 @@ body { display: grid; place-items: center; }
         <div class="toast a" style="--k:toast;--t:45.6s;--dur:.4s"><i class="ms">description</i>1件だけだったので詳細を開きました<span class="act"><i class="ms">undo</i>検索結果</span></div>
       </div></div>
     </div>
-    <svg class="cursor" viewBox="0 0 24 24" style="animation: move 1s var(--ease) 42.2s both, fade .3s ease 42.0s both, out .2s ease 44.4s forwards; --x0:620px;--y0:520px;--x1:197px;--y1:96px"><path d="M4 2l16 10-7 1.5 4 7.5-3 1.5-4-7.5L4 20z" fill="#111" stroke="#fff" stroke-width="1.2"/></svg>
-    <i class="ring" style="--t:43.6s;left:203px;top:99px"></i>
+    <svg class="cursor" viewBox="0 0 24 24" style="animation: move 1s var(--ease) 42.2s both, fade .3s ease 42.0s both, out .2s ease 44.4s forwards; --x0:620px;--y0:520px;--x1:201px;--y1:115px"><path d="M4 2l16 10-7 1.5 4 7.5-3 1.5-4-7.5L4 20z" fill="#111" stroke="#fff" stroke-width="1.2"/></svg>
+    <i class="ring" style="--t:43.6s;left:207px;top:118px"></i>
   </div>
 </section>
 
@@ -425,14 +413,7 @@ body { display: grid; place-items: center; }
       <div class="layer"><img class="shot" src="../screenshots/errors/redirect-wide.png" alt=""></div>
       <div class="layer a" style="--k:fade;--t:73.2s;--dur:.3s"><img class="shot" src="../screenshots/errors/request-wide.png" alt=""></div>
       <div class="layer a" style="--k:fade;--t:75.1s;--dur:.3s"><img class="shot" src="../screenshots/errors/timeout-wide.png" alt=""></div>
-      <div class="layer a" style="--k:fade;--t:77.0s;--dur:.4s"><div class="page m">
-        <div class="course">
-          <span class="name">憲法</span><span class="code">0101<span class="syl">シラバス検索</span></span>
-          <div class="teacher">山田 花子</div>
-          <div class="menu"><span>コースニュース</span><span>小テスト</span><span>レポート</span><span>コンテンツ</span></div>
-          <div class="news"><div>第6回の講義資料を公開しました</div><div>小課題5の締め切りは今週金曜日です</div><div>期末試験の範囲について</div></div>
-        </div>
-      </div></div>
+      <div class="layer a" style="--k:fade;--t:77.0s;--dur:.4s"><img class="shot" src="assets/course_link.png" alt=""></div>
     </div>
   </div>
 </section>
