@@ -37,7 +37,10 @@
             "run_at": "document_idle"
         },
         {
-            "matches": ["https://gakunin-idp.c.chuo-u.ac.jp/saml/*"],
+            "matches": [
+                "https://gakunin-idp.c.chuo-u.ac.jp/saml/*",
+                "https://gakunin-idp.c.chuo-u.ac.jp/sso/timeout.cgi*"
+            ],
             "js": ["src/content/idp_error.js"],
             "run_at": "document_idle"
         },

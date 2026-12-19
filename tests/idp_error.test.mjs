@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
+import { deflateRawSync } from "node:zlib";
 import {
     IDP,
     ROOM,
@@ -19,6 +20,16 @@ const STALE_PAGE = `<!doctype html><title>Error</title><body>
 <p>Error ID: 0000</p>`;
 const STALE_PATH = "/saml/saml2/idp/SSOService.php";
 const STALE_URL = `https://${IDP}${STALE_PATH}?RequestID=_old&RelayState=ss%3Amem%3Aabc`;
+const TIMEOUT_PATH = "/sso/timeout.cgi";
+// ログインの途中でタイムアウトしたときのURL。serviceHost はログイン先のサービス
+function timeoutUrl(serviceHost) {
+    const xml = `<samlp:AuthnRequest xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol" AssertionConsumerServiceURL="https://${serviceHost}/Shibboleth.sso/SAML2/POST" ID="_0123" Version="2.0"/>`;
+    const back = `${STALE_PATH}?${new URLSearchParams({
+        SAMLRequest: deflateRawSync(xml).toString("base64"),
+        RelayState: "ss:mem:abc"
+    })}`;
+    return `https://${IDP}${TIMEOUT_PATH}?${new URLSearchParams({ logout: "true", back })}`;
+}
 const COURSE_URL = `https://${ROOM}/ct/course_101`;
 
 const visits = [];
@@ -26,6 +37,7 @@ const visitsTo = (host, pathname) =>
     visits.filter((v) => v.host === host && v.path === pathname);
 // コースのページを開いたとき、あと何回、行き止まりの画面へ送るか
 let staleRemaining = 0;
+let deadEndUrl = STALE_URL;
 
 function handle(req, res, { host, url }) {
     visits.push({ host, path: url.pathname });
@@ -39,12 +51,12 @@ function handle(req, res, { host, url }) {
         return sendHtml(res, "<title>other</title>別の画面");
     }
     if (host === IDP && url.pathname === "/sso/timeout.cgi") {
-        return sendHtml(res, "<title>logout</title>");
+        return sendHtml(res, "<title>logout</title>タイムアウトしました。");
     }
     if (host === ROOM && url.pathname === "/ct/course_101") {
         if (staleRemaining > 0) {
             staleRemaining--;
-            return redirect(res, STALE_URL);
+            return redirect(res, deadEndUrl);
         }
         return sendHtml(res, "<title>course</title>コース");
     }
@@ -58,13 +70,13 @@ const readLog = () =>
     browser.worker.evaluate(async () => {
         const { redirectRecoveryLog = [] } =
             await chrome.storage.local.get("redirectRecoveryLog");
-        return redirectRecoveryLog.filter((e) => e.cause === "stale-request");
+        return redirectRecoveryLog.filter((e) => e.cause);
     });
 const clearLog = () =>
     browser.worker.evaluate(() =>
         chrome.storage.local.remove("redirectRecoveryLog")
     );
-describe("認証リクエストが見つからない画面からの復旧", () => {
+describe("認証サーバーの行き止まりの画面からの復旧", () => {
     before(async () => {
         server = await startServer(handle);
         browser = await launchBrowser({ port: server.port });
@@ -135,6 +147,40 @@ describe("認証リクエストが見つからない画面からの復旧", () =
         await until(() => page.url().startsWith(`https://${ROOM}/ct/`));
         await closePage(page);
     });
+
+    test("ログイン中にタイムアウトしたら、元のコースのページを開き直す", async () => {
+        staleRemaining = 1;
+        deadEndUrl = timeoutUrl(ROOM);
+        await clearLog();
+        const page = await browser.context.newPage();
+        await page.goto(COURSE_URL);
+        await until(async () => (await page.title()) === "course");
+        assert.equal(page.url(), COURSE_URL);
+        const log = await readLog();
+        assert.deepEqual(
+            log.map((e) => [e.cause, e.pathname, e.result]),
+            [["sso-timeout", TIMEOUT_PATH, "retried"]]
+        );
+        assert.ok(!JSON.stringify(log).includes("SAMLRequest"));
+        await closePage(page);
+        deadEndUrl = STALE_URL;
+    });
+
+    for (const [name, url] of [
+        ["自分でログアウトしたとき", `https://${IDP}${TIMEOUT_PATH}?logout=true`],
+        ["manaba以外へのログイン", timeoutUrl("service.example")],
+        ["SAMLRequestが壊れているとき", `https://${IDP}${TIMEOUT_PATH}?logout=true&back=%2Fx%3FSAMLRequest%3D%2521%2521`]
+    ]) {
+        test(`タイムアウトの画面でも、${name}は何もしない`, async () => {
+            visits.length = 0;
+            const page = await browser.context.newPage();
+            await page.goto(url);
+            await wait(1500);
+            assert.equal(visits.filter((v) => v.host === ROOM).length, 0);
+            assert.equal(await page.title(), "logout");
+            await closePage(page);
+        });
+    }
 
     test("ほかの画面では何もしない", async () => {
         visits.length = 0;

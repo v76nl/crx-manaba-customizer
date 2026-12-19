@@ -7,7 +7,8 @@ const MANABA_HOST = "room.chuo-u.ac.jp";
 const IDP_HOST = "gakunin-idp.c.chuo-u.ac.jp";
 const SSO_COOKIE_DOMAIN = "c.chuo-u.ac.jp";
 
-const LOGOUT_URL = `https://${IDP_HOST}/sso/timeout.cgi?logout=true`;
+const TIMEOUT_PATH = "/sso/timeout.cgi";
+const LOGOUT_URL = `https://${IDP_HOST}${TIMEOUT_PATH}?logout=true`;
 const FALLBACK_URL = `https://${MANABA_HOST}/ct/home_library_query`;
 
 // ログアウト処理でサーバーが削除するCookie
@@ -22,7 +23,7 @@ const LOGOUT_TIMEOUT_MS = 8000;
 const MAX_LOG_ENTRIES = 20;
 
 const LOG_KEY = "redirectRecoveryLog";
-// 認証サーバーの「認証リクエストが見つかりませんでした」の画面から届く知らせ
+// 認証サーバーで、manabaへのログインが行き止まりになった画面から届く知らせ
 const STALE_REQUEST_MESSAGE = "staleAuthRequest"; // idp_error.js と合わせる
 const returnUrlKey = (tabId) => `redirectRecovery:returnUrl:${tabId}`;
 const attemptsKey = (tabId) => `redirectRecovery:attempts:${tabId}`;
@@ -135,8 +136,8 @@ async function recover({ tabId, url }) {
     await chrome.tabs.update(tabId, { url: returnUrl || FALLBACK_URL });
 }
 
-// 「認証リクエストが見つかりませんでした」の画面からの復旧
-// ログイン途中の情報が認証サーバーに残っていないため、元のmanabaのページを開き直してログインをやり直す。
+// 「認証リクエストが見つかりませんでした」「タイムアウトしました」の画面からの復旧
+// 認証サーバーの画面からは先へ進めないため、元のmanabaのページを開き直してログインをやり直す。
 // 開き直してもまた同じ画面になるときは、2回目にセッションのCookieも削除する
 async function recoverStaleRequest({ tabId, url }) {
     const settings = await getSettings();
@@ -146,7 +147,7 @@ async function recoverStaleRequest({ tabId, url }) {
     const { host, pathname } = new URL(url);
     const logEntry = {
         at: new Date().toISOString(),
-        cause: "stale-request",
+        cause: pathname === TIMEOUT_PATH ? "sso-timeout" : "stale-request",
         host,
         pathname,
         attempt
