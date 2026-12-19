@@ -47,7 +47,11 @@ def loudness(path: Path) -> float:
 
 
 def build_timemap(lines, durations):
-    """場面ごとに、読み上げが収まる倍率で再生を遅くする対応表を作る。倍率は1未満にしない (速めはしない)。"""
+    """場面ごとに、読み上げの長さに合わせる対応表を作る。
+
+    読み上げが場面より長ければ、収まる倍率で再生を遅くする。短ければ、読み終わったところで残りを飛ばして次の場面に移る。
+    飛ばす部分に動きがあると見えなくなるため、index.html の動きは読み上げの間に終わらせておく。
+    """
     starts = [0.0, *BOUNDARIES]
     ends = [*BOUNDARIES, END]
     segments, voice_at, n = [], [], 0.0
@@ -58,6 +62,9 @@ def build_timemap(lines, durations):
         offset = line["start"] - s
         need = offset + durations[i] + (TAIL if last else PAUSE_AFTER)
         k = max(1.0, need / (body_end - s))
+        if need < body_end - s:
+            body_end = s + need
+            e = body_end if last else body_end + WIPE
         segments.append({"n0": n, "n1": n + (body_end - s) * k, "o0": s, "o1": body_end})
         voice_at.append(n + offset * k)
         n += (body_end - s) * k
