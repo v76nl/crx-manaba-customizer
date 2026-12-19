@@ -35,26 +35,35 @@ Google Chrome または Microsoft Edge に拡張機能をインストールす�
 
 ### 1. 配布ファイルをダウンロードする
 
+<img src="store/install/1-download.png" width="800" alt="ReleasesページのAssetsで、ZIPファイルを囲んだ画面">
+
 [Releases ページ](https://github.com/v76nl/crx-manaba-customizer/releases) から、最新バージョンの **`manaba-customizer-v1.2.2.zip`** をダウンロードします。
 
 ### 2. ZIPファイルを解凍（展開）して配置する
+
+<img src="store/install/2-extract.png" width="800" alt="ZIPファイルを展開し、できたフォルダをドキュメントに置く図">
 
 ZIPファイルは、複数のプログラムファイルを1つにまとめた「圧縮ファイル」です。そのままではブラウザが中身を読み取れないため、中のファイルを取り出す「解凍（展開）」という操作を行います。
 
 * **Windows の場合**:
   1. ダウンロードした `manaba-customizer-v1.2.2.zip` を右クリックし、**「すべて展開」** を選択します。
-  2. 展開先を「ドキュメント」フォルダなどに指定して（例: `C:\Users\ユーザー名\Documents\ChromeExtensions\`）、「展開」をクリックします。
+  2. 展開先は変えずに「展開」をクリックします。
+  3. できた `manaba-customizer-v1.2.2` フォルダを、「ドキュメント」フォルダなどへ移動します。
 * **macOS の場合**:
   1. ダウンロードした `manaba-customizer-v1.2.2.zip` をダブルクリックすると、自動的にフォルダが解凍（展開）されます。
   2. 解凍されたフォルダを「書類（Documents）」フォルダなどへドラッグ＆ドロップして移動します。
 
 ### 3. Chrome で拡張機能を読み込む
 
+<img src="store/install/3-load.png" width="800" alt="Chromeの拡張機能の画面で、デベロッパー モードと読み込みボタンに番号を付けた図">
+
 1. Google Chrome を起動し、アドレスバーに `chrome://extensions/` と入力して Enter キーを押します。
 2. 画面右上にある **「デベロッパー モード」** のスイッチを **ON** にします。
 3. 画面左上に新しく表示される **「パッケージ化されていない拡張機能を読み込む」** ボタンをクリックします。
-4. 先ほど解凍（展開）して配置した `manaba-customizer` フォルダ（中に `manifest.json` が入っているフォルダ）を選択し、「フォルダーの選択」をクリックします。
+4. 先ほど解凍（展開）して配置した `manaba-customizer-v1.2.2` フォルダ（中に `manifest.json` が入っているフォルダ）を選択し、「フォルダーの選択」をクリックします。
 5. 拡張機能一覧に **manaba Customizer for 中央大学** が表示され、スイッチがオンになっていればインストール完了です！
+
+<img src="store/install/4-done.png" width="800" alt="拡張機能の一覧に manaba Customizer が表示され、スイッチがオンになった画面">
 
 ## 機能一覧
 
@@ -112,7 +121,7 @@ manaba-customizer/
 ├── .prettierrc
 ├── README.md
 ├── PRIVACY.md               - プライバシーポリシー
-├── store/                   - Chrome ウェブストアの掲載文と申請時の入力内容 (配布用zipには含めない)
+├── store/                   - Chrome ウェブストアの掲載文・画像とインストール手順の画像 (配布用zipには含めない)
 ├── icons/
 │   ├── icon.svg             - ブランドベクターアイコン (黄緑)
 │   ├── icon16.png
