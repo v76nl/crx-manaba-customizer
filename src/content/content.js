@@ -34,6 +34,24 @@
         });
     }
 
+    // 時間割の土曜日の列に授業があるか (あれば、設定がオンでも隠さない)
+    function hasSaturdayCourse() {
+        const rows = document.querySelectorAll(
+            "#courselistweekly > table > tbody > tr"
+        );
+        for (const row of rows) {
+            const cell = row.children[6];
+            if (!cell || cell.tagName !== "TD") continue;
+            if (
+                cell.querySelector('a[href*="course_"]') ||
+                cell.textContent.trim()
+            ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // 1. CSSクラスとカスタムCSSの適用
     function applyStyles() {
         const root = document.documentElement;
@@ -53,7 +71,7 @@
         );
         root.classList.toggle(
             "manaba-remove-saturday",
-            Boolean(currentSettings.removeSaturday)
+            Boolean(currentSettings.removeSaturday) && !hasSaturdayCourse()
         );
 
         // カスタムCSSの反映

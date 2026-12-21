@@ -98,7 +98,7 @@ const TIMETABLE = page(
 <div id="courselistweekly"><table><tbody>
 <tr><th></th><th>月</th><th>火</th><th>水</th><th>木</th><th>金</th><th>土</th></tr>
 <tr><td>1</td>${cell(101, "憲法")}${empty}${cell(102, "ミクロ経済学")}${empty}${cell(103, "英語 IA")}${empty}</tr>
-<tr><td>2</td>${empty}${cell(104, "統計学")}${empty}${cell(105, "民法総則")}${empty}${cell(111, "集中講義")}</tr>
+<tr><td>2</td>${empty}${cell(104, "統計学")}${empty}${cell(105, "民法総則")}${empty}${empty}</tr>
 <tr><td>3</td>${cell(106, "基礎演習")}${empty}${cell(107, "データベース論")}${empty}${empty}${empty}</tr>
 <tr><td>4</td>${empty}${cell(108, "社会学概論")}${empty}${empty}${cell(109, "健康・スポーツ")}${empty}</tr>
 <tr><td>5</td>${empty}${empty}${empty}${cell(110, "演習 II")}${empty}${empty}</tr>
