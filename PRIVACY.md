@@ -2,7 +2,8 @@
 
 「manaba Customizer for 中央大学」(以下「本拡張機能」) における、利用者の情報の扱いを説明します。本拡張機能は、中央大学および株式会社朝日ネットとは関係のない、非公式の拡張機能です。
 
-制定日: 2026年12月3日
+制定日: 2026年12月3日  
+改定日: 2026年12月21日 (同意画面の自動化を追加)
 
 ## 要約
 
@@ -28,15 +29,21 @@
 
 ログインの自動化を使う場合、中央大学のログイン画面 (`gakunin-idp.c.chuo-u.ac.jp`) で、ブラウザ標準の資格情報API (Credential Management API) を使い、ブラウザに保存されたユーザー名とパスワードを受け取ります。受け取った値は、ログイン画面の入力欄に入れるだけです。本拡張機能が保存したり、中央大学のログイン処理以外に送信したりすることはありません。
 
-### 3. Cookie
+### 3. 情報の送信への同意
+
+中央大学の認証サーバーは、ログインの途中で、manabaに送信する情報への同意を求めることがあります。利用者が「今後は自動的にこの情報を送信する」にチェックを入れて自分で「同意する」を押すと、送り先の名前と、送信する情報の種類をブラウザの中に保存します。次に同じ内容の画面が表示されたときは、本拡張機能が代わりに「同意する」を押します。
+
+ユーザーIDなどの値は、読み取りも保存もしません。送り先や情報の種類が前と違うときは、自動で同意しません。「拒否する」を押すと、保存した内容を削除します。「ログインの自動クリック」をオフにすると、この動作は止まります。
+
+### 4. Cookie
 
 中央大学のログインがリダイレクトのループに陥ったときや、「認証リクエストが見つかりませんでした」「タイムアウトしました」の画面で止まったときに、ループの原因になっている中央大学のログイン用Cookieを削除します。対象は `room.chuo-u.ac.jp`、`gakunin-idp.c.chuo-u.ac.jp`、`c.chuo-u.ac.jp` のCookieだけです。Cookieの値は保存も送信もしません。
 
-### 4. 復旧の記録
+### 5. 復旧の記録
 
 ループなどから復旧したときに、原因を調べるための記録を、ブラウザの中に直近20件まで保存します。記録するのは、日時、ページのホスト名とパス、試行回数、削除したCookieの名前だけです。URLのクエリやCookieの値は記録しません。この記録が外部に送信されることはありません。
 
-### 5. 表示中のページの内容
+### 6. 表示中のページの内容
 
 manabaとシラバスのページの文字や構造を読み取り、その場で表示を変えます (語句の強調、科目名の変更、シラバスの詳細を開くなど)。読み取った内容は保存も送信もしません。
 
@@ -68,6 +75,7 @@ manaba Customizer for 中央大学 is an unofficial extension for Chuo Universit
 * **No data leaves your browser to the developer or any third party.** There are no analytics and no ads.
 * **Settings** you enter (feature toggles, highlight words, replacement rules, custom course names, custom CSS) are stored in `chrome.storage`, and synced through your own Google account if browser sync is on.
 * **Saved passwords** are read through the browser's Credential Management API only on Chuo University's sign-in page, and are only filled into that page's form. They are never stored or sent anywhere else.
+* **Consent**: if you agree to the sign-in server's attribute-release screen for manaba yourself with "remember" checked, the service name and the types of attributes are stored locally, and the extension agrees for you the next time the same screen appears. Attribute values are never read or stored.
 * **Cookies**: only Chuo University's sign-in cookies on `room.chuo-u.ac.jp`, `gakunin-idp.c.chuo-u.ac.jp` and `c.chuo-u.ac.jp` are deleted to recover from a redirect loop. Cookie values are never stored or sent.
 * **Recovery log**: up to 20 entries (time, host, path, attempt count, names of deleted cookies) are kept locally for troubleshooting.
 * **Network**: the only request the extension makes on its own is to Chuo University's logout endpoint during recovery.

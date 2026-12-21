@@ -38,6 +38,13 @@
         },
         {
             "matches": [
+                "https://gakunin-idp.c.chuo-u.ac.jp/saml/module.php/consent/getconsent.php*"
+            ],
+            "js": ["src/content/consent.js"],
+            "run_at": "document_idle"
+        },
+        {
+            "matches": [
                 "https://gakunin-idp.c.chuo-u.ac.jp/saml/*",
                 "https://gakunin-idp.c.chuo-u.ac.jp/sso/timeout.cgi*"
             ],
