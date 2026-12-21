@@ -6,7 +6,7 @@
 4. narration.json の text を、読み上げに合わせて文節ごとに現れる字幕として映像に焼き込む
 途中のファイル (対応表 timemap_<声の名前>.json と、音なしの映像 video_<声の名前>.mp4) は out/work/ に置く
 
-使い方: python build_narrated.py 声の名前 [--bgm bgm1] [--skip-video]
+使い方: python build_narrated.py 声の名前 [--bgm bgm1] [--skip-video] [--workers 8]
 前提: voice/<声の名前>/ に tts_qwen.py か tts_irodori.py の出力と words.py の出力 (words.json)、<BGMの名前>.wav に BGM を置く。ffmpeg と node が使えること
 """
 import argparse
@@ -203,6 +203,7 @@ def main():
     parser.add_argument("voice", help="声の名前 (voice/ の下のフォルダ名)")
     parser.add_argument("--bgm", default="bgm1", help="BGM の名前 (<名前>.wav を使う。デフォルト: bgm1)")
     parser.add_argument("--skip-video", action="store_true", help="映像は撮り直さず、音だけ作り直す")
+    parser.add_argument("--workers", default="1", help="映像を同時に撮るブラウザの数 (render.mjs の --workers)")
     args = parser.parse_args()
 
     lines = json.loads((HERE / "narration.json").read_text(encoding="utf-8"))["lines"]
@@ -220,7 +221,7 @@ def main():
 
     video = work / f"video_{args.voice}.mp4"
     if not args.skip_video:
-        subprocess.run(["node", str(HERE / "render.mjs"), str(video), "--timemap", str(timemap_path)], check=True)
+        subprocess.run(["node", str(HERE / "render.mjs"), str(video), "--timemap", str(timemap_path), "--workers", args.workers], check=True)
 
     # 読み上げを並べた音声 (voice) と BGM を作り、読み上げを合図に BGM を下げる (サイドチェイン)
     total = timemap["total"]
